@@ -1,5 +1,5 @@
 
-name: Build Rafiq Al-Muslim 2 APK
+name: Build Rafiq Al-Muslim APK
 
 on:
   workflow_dispatch:
@@ -29,7 +29,13 @@ jobs:
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
-      - name: Unpack second app
+      - name: Restore Debug Keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.config/.android/debug.keystore
+          key: rafiq-debug-keystore-v1
+
+      - name: Unpack app
         run: |
           set -e
           mkdir -p project2
@@ -45,7 +51,7 @@ jobs:
           PROJECT_DIR=$(dirname "$PACKAGE_JSON")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Configure second app ID and name
+      - name: Configure app ID and name
         working-directory: project2
         run: |
           set -e
@@ -66,13 +72,13 @@ jobs:
           with open(path, "r", encoding="utf-8") as f:
               config = json.load(f)
 
-          config["appId"] = "com.muslimpartnerstudio.rafiqalmuslim2"
-          config["appName"] = "رفيق المسلم 2"
+          config["appId"] = "com.muslimpartnerstudio.rafiqalmuslim"
+          config["appName"] = "رفيق المسلم"
 
           with open(path, "w", encoding="utf-8") as f:
               json.dump(config, f, ensure_ascii=False, indent=2)
 
-          print("Second app configured")
+          print("App ID configured successfully")
           PY
 
       - name: Install dependencies
@@ -95,7 +101,6 @@ jobs:
 
           npx cap sync android
 
-      
       - name: Generate Debug Keystore and Get SHA-1
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
@@ -103,20 +108,21 @@ jobs:
 
           mkdir -p "$HOME/.config/.android"
 
-          keytool -genkeypair -v \
-            -keystore "$HOME/.config/.android/debug.keystore" \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US" \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000
+          if [ ! -f "$HOME/.config/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.config/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000
+          fi
 
           cd android
           chmod +x gradlew
           ./gradlew signingReport
-
 
       - name: Configure AdMob
         working-directory: ${{ env.PROJECT_DIR }}
@@ -136,7 +142,7 @@ jobs:
           print("AdMob configured")
           PY
 
-      - name: Build second APK
+      - name: Build APK
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
@@ -154,20 +160,20 @@ jobs:
             exit 1
           fi
 
-          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim.apk"
 
-          echo "Second APK created successfully"
-          ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
+          echo "APK created successfully"
+          ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim.apk"
 
-      - name: Upload second APK to GitHub Release
+      - name: Upload APK to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
 
-          TAG="rafiq2-${GITHUB_RUN_NUMBER}"
+          TAG="rafiq-${GITHUB_RUN_NUMBER}"
 
           gh release create "$TAG" \
-            "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk" \
-            --title "Rafiq Al-Muslim 2 - ${GITHUB_RUN_NUMBER}" \
-            --notes "Second independent app APK"
+            "$GITHUB_WORKSPACE/rafiq-almuslim.apk" \
+            --title "Rafiq Al-Muslim - ${GITHUB_RUN_NUMBER}" \
+            --notes "Rafiq Al-Muslim APK build"
