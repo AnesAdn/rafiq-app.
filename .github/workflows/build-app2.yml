@@ -95,13 +95,28 @@ jobs:
 
           npx cap sync android
 
-      - name: Get SHA-1 fingerprint
+      
+      - name: Generate Debug Keystore and Get SHA-1
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
+
+          mkdir -p "$HOME/.config/.android"
+
+          keytool -genkeypair -v \
+            -keystore "$HOME/.config/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000
+
           cd android
           chmod +x gradlew
           ./gradlew signingReport
+
 
       - name: Configure AdMob
         working-directory: ${{ env.PROJECT_DIR }}
