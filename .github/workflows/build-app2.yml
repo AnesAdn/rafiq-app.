@@ -1,5 +1,5 @@
 
-name: Build Rafiq Al-Muslim APK
+name: Build Rafiq Al-Muslim 2 APK
 
 on:
   workflow_dispatch:
@@ -33,9 +33,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.config/.android/debug.keystore
-          key: rafiq-debug-keystore-v1
+          key: rafiq2-debug-keystore-v1
 
-      - name: Unpack app
+      - name: Unpack second app
         run: |
           set -e
           mkdir -p project2
@@ -51,7 +51,7 @@ jobs:
           PROJECT_DIR=$(dirname "$PACKAGE_JSON")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Configure app ID and name
+      - name: Configure second app ID and name
         working-directory: project2
         run: |
           set -e
@@ -72,13 +72,13 @@ jobs:
           with open(path, "r", encoding="utf-8") as f:
               config = json.load(f)
 
-          config["appId"] = "com.muslimpartnerstudio.rafiqalmuslim"
-          config["appName"] = "رفيق المسلم"
+          config["appId"] = "com.muslimpartnerstudio.rafiqalmuslim2"
+          config["appName"] = "رفيق المسلم 2"
 
           with open(path, "w", encoding="utf-8") as f:
               json.dump(config, f, ensure_ascii=False, indent=2)
 
-          print("App ID configured successfully")
+          print("Second app configured")
           PY
 
       - name: Install dependencies
@@ -142,7 +142,7 @@ jobs:
           print("AdMob configured")
           PY
 
-      - name: Build APK
+      - name: Build second APK
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
@@ -160,20 +160,20 @@ jobs:
             exit 1
           fi
 
-          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim.apk"
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
 
-          echo "APK created successfully"
-          ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim.apk"
+          echo "Second APK created successfully"
+          ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
 
-      - name: Upload APK to GitHub Release
+      - name: Upload second APK to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
 
-          TAG="rafiq-${GITHUB_RUN_NUMBER}"
+          TAG="rafiq2-${GITHUB_RUN_NUMBER}"
 
           gh release create "$TAG" \
-            "$GITHUB_WORKSPACE/rafiq-almuslim.apk" \
-            --title "Rafiq Al-Muslim - ${GITHUB_RUN_NUMBER}" \
-            --notes "Rafiq Al-Muslim APK build"
+            "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk" \
+            --title "Rafiq Al-Muslim 2 - ${GITHUB_RUN_NUMBER}" \
+            --notes "Second independent app APK"
