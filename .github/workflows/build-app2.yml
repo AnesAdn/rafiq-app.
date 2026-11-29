@@ -95,6 +95,14 @@ jobs:
 
           npx cap sync android
 
+      - name: Get SHA-1 fingerprint
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          cd android
+          chmod +x gradlew
+          ./gradlew signingReport
+
       - name: Configure AdMob
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
@@ -148,4 +156,3 @@ jobs:
             "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk" \
             --title "Rafiq Al-Muslim 2 - ${GITHUB_RUN_NUMBER}" \
             --notes "Second independent app APK"
-
