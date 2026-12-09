@@ -1,3 +1,4 @@
+
 name: Build Rafiq Al-Muslim 2 APK
 
 on:
@@ -11,263 +12,104 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-
-      # ==========================================
-      # 1. Checkout repository
-      # ==========================================
       - name: Checkout
         uses: actions/checkout@v4
 
-
-      # ==========================================
-      # 2. Setup Node.js
-      # ==========================================
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
 
-
-      # ==========================================
-      # 3. Setup Java 17
-      # ==========================================
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-
-      # ==========================================
-      # 4. Accept Android licenses
-      # ==========================================
       - name: Accept Android licenses
-        run: |
-          yes | sdkmanager --licenses || true
+        run: yes | sdkmanager --licenses || true
 
-
-      # ==========================================
-      # 5. Check app2.zip
-      # ==========================================
       - name: Verify app2.zip
         run: |
           set -e
+          test -f app2.zip
+          unzip -t app2.zip
+          echo "app2.zip is valid."
 
-          echo "========================================"
-          echo "Checking app2.zip"
-          echo "========================================"
-
-          if [ ! -f "app2.zip" ]; then
-            echo "ERROR: app2.zip was not found!"
-            echo ""
-            echo "Repository files:"
-            ls -lah
-            exit 1
-          fi
-
-          echo ""
-          echo "File information:"
-          ls -lh app2.zip
-          file app2.zip
-
-          echo ""
-          echo "Testing ZIP archive..."
-
-          if ! unzip -t app2.zip; then
-            echo ""
-            echo "========================================"
-            echo "ERROR: app2.zip is NOT a valid ZIP"
-            echo "========================================"
-            echo ""
-
-            echo "First bytes:"
-            xxd -l 200 app2.zip || true
-
-            echo ""
-            echo "SHA256:"
-            sha256sum app2.zip
-
-            echo ""
-            echo "This means the file uploaded to GitHub"
-            echo "is damaged, incomplete, or not the same"
-            echo "ZIP file that was created locally."
-
-            exit 1
-          fi
-
-          echo ""
-          echo "========================================"
-          echo "app2.zip is VALID"
-          echo "========================================"
-
-
-      # ==========================================
-      # 6. Extract app2.zip
-      # ==========================================
       - name: Extract app2.zip
         run: |
           set -e
-
           rm -rf project2
           mkdir -p project2
-
-          echo "Extracting app2.zip..."
-
           unzip -q app2.zip -d project2
 
-          echo ""
-          echo "Extraction completed."
-
-          echo ""
-          echo "Project contents:"
-          find project2 -maxdepth 2 -type f | head -100
-
-
-      # ==========================================
-      # 7. Find project directory
-      # ==========================================
       - name: Detect project directory
         run: |
           set -e
-
-          PACKAGE_JSON=$(find project2 \
-            -type f \
-            -name "package.json" \
-            -print -quit)
+          PACKAGE_JSON=$(find project2 -type f -name package.json -print -quit)
 
           if [ -z "$PACKAGE_JSON" ]; then
-            echo "ERROR: package.json was not found!"
-
-            echo ""
-            echo "Extracted files:"
-            find project2 -maxdepth 5 -type f
-
+            echo "ERROR: package.json not found."
             exit 1
           fi
 
           PROJECT_DIR=$(dirname "$PACKAGE_JSON")
-
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Project: $PROJECT_DIR"
 
-          echo ""
-          echo "========================================"
-          echo "Project detected:"
-          echo "$PROJECT_DIR"
-          echo "========================================"
-
-
-      # ==========================================
-      # 8. Configure Capacitor
-      # ==========================================
       - name: Configure Capacitor
         run: |
           set -e
-
-          CONFIG=$(find "$PROJECT_DIR" \
-            -type f \
-            -name "capacitor.config.json" \
-            -print -quit)
+          CONFIG=$(find "$PROJECT_DIR" -type f -name capacitor.config.json -print -quit)
 
           if [ -z "$CONFIG" ]; then
-            echo "ERROR: capacitor.config.json not found!"
+            echo "ERROR: capacitor.config.json not found."
             exit 1
           fi
-
-          echo "Using config:"
-          echo "$CONFIG"
 
           python3 - "$CONFIG" <<'PY'
           import json
           import sys
 
           path = sys.argv[1]
-
-          with open(path, "r", encoding="utf-8") as f:
+          with open(path, encoding="utf-8") as f:
               config = json.load(f)
 
           config["appId"] = "com.muslimpartnerstudio.rafiqalmuslim2"
           config["appName"] = "رفيق المسلم 2"
 
           with open(path, "w", encoding="utf-8") as f:
-              json.dump(
-                  config,
-                  f,
-                  ensure_ascii=False,
-                  indent=2
-              )
+              json.dump(config, f, ensure_ascii=False, indent=2)
 
-          print("Capacitor configuration updated successfully.")
+          print("Capacitor configuration updated.")
           PY
 
-
-      # ==========================================
-      # 9. Install npm dependencies
-      # ==========================================
       - name: Install dependencies
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
-
-          echo "Installing npm dependencies..."
-
           npm install
 
-          echo ""
-          echo "Installing AdMob..."
-
-
-          echo ""
-          echo "Dependencies installed successfully."
-
-
-      # ==========================================
-      # 10. Create / prepare Android project
-      # ==========================================
       - name: Prepare Android project
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
 
-          echo "Preparing Android project..."
-
-          if [ ! -d "android" ]; then
-            echo "Android folder not found."
-            echo "Creating Android project..."
-
+          if [ ! -d android ]; then
             npx cap add android
-          else
-            echo "Android folder already exists."
           fi
 
-          echo ""
-
-          if [ -f "scripts/patch-android.js" ]; then
-            echo "Running Android patch..."
-
+          if [ -f scripts/patch-android.js ]; then
             node scripts/patch-android.js
-          else
-            echo "No Android patch script found."
           fi
-
-          echo ""
-
-          echo "Running Capacitor sync..."
 
           npx cap sync android
 
-          echo ""
-          echo "Android project prepared successfully."
-
-
-      # ==========================================
-      # 11. Fix MainActivity lifecycle visibility
-      # ==========================================
-      # ==========================================
       - name: Fix MainActivity lifecycle visibility
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
-          python3 - <<'PYFIX'
+          python3 - <<'PY'
           from pathlib import Path
           import re
 
@@ -277,101 +119,50 @@ jobs:
           ]
 
           found = False
+
           for root in roots:
               if not root.exists():
                   continue
+
               for file in root.rglob("MainActivity.java*"):
                   content = file.read_text(encoding="utf-8")
+
                   if "onDestroy" not in content:
                       continue
+
                   found = True
+
                   updated = re.sub(
                       r'\bprotected(\s+void\s+onDestroy\s*\()',
                       r'public\1',
                       content
                   )
+
                   if updated != content:
                       file.write_text(updated, encoding="utf-8")
                       print(f"Fixed: {file}")
                   elif re.search(r'\bpublic\s+void\s+onDestroy\s*\(', content):
                       print(f"Already correct: {file}")
                   else:
-                      raise SystemExit(f"Unexpected onDestroy declaration: {file}")
+                      raise SystemExit(f"Unexpected declaration: {file}")
 
           if not found:
-              raise SystemExit("ERROR: MainActivity onDestroy was not found")
-          PYFIX
+              raise SystemExit("MainActivity onDestroy was not found")
+          PY
 
-      - name: Restore Debug Keystore
-        uses: actions/cache@v4
-        with:
-          path: ~/.config/.android/debug.keystore
-          key: rafiq2-debug-keystore-v1
-
-
-      # ==========================================
-      # 12. Generate debug keystore if necessary
-      # ==========================================
-      - name: Generate Debug Keystore
-        run: |
-          set -e
-
-          mkdir -p "$HOME/.config/.android"
-
-          if [ ! -f "$HOME/.config/.android/debug.keystore" ]; then
-
-            echo "Generating debug keystore..."
-
-            keytool -genkeypair -v \
-              -keystore "$HOME/.config/.android/debug.keystore" \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -dname "CN=Android Debug,O=Android,C=US" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000
-
-          else
-
-            echo "Debug keystore already exists."
-
-          fi
-
-          echo ""
-          echo "SHA-1 / SHA-256:"
-          
-          keytool -list -v \
-            -keystore "$HOME/.config/.android/debug.keystore" \
-            -storepass android \
-            | grep -E "SHA1:|SHA-1:|SHA256:" || true
-
-
-      # ==========================================
-      # 13. Configure AdMob
-      # ==========================================
       - name: Configure AdMob
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
 
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-
-          if [ ! -f "$MANIFEST" ]; then
-            echo "ERROR: AndroidManifest.xml not found!"
-            exit 1
-          fi
+          test -f "$MANIFEST"
 
           python3 - <<'PY'
           from pathlib import Path
 
-          path = Path(
-              "android/app/src/main/AndroidManifest.xml"
-          )
-
-          content = path.read_text(
-              encoding="utf-8"
-          )
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          content = path.read_text(encoding="utf-8")
 
           admob = (
               '        <meta-data '
@@ -380,53 +171,29 @@ jobs:
           )
 
           if "com.google.android.gms.ads.APPLICATION_ID" not in content:
+              if "</application>" not in content:
+                  raise SystemExit("AndroidManifest application tag not found")
 
               content = content.replace(
                   "</application>",
                   admob + "    </application>"
               )
 
-              path.write_text(
-                  content,
-                  encoding="utf-8"
-              )
-
+              path.write_text(content, encoding="utf-8")
               print("AdMob App ID added.")
-
           else:
-
               print("AdMob App ID already exists.")
-
           PY
 
-
-      # ==========================================
-      # 14. Check Android project
-      # ==========================================
       - name: Check Android project
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
-
-          echo "Android project:"
-          ls -lah android
-
-          echo ""
-          echo "Gradle:"
-          ls -lah android/gradlew
-
-          echo ""
-          echo "Manifest:"
+          test -f android/gradlew
           test -f android/app/src/main/AndroidManifest.xml
-
-          echo ""
+          chmod +x android/gradlew
           echo "Android project check passed."
 
-
-      
-      # ==========================================
-      # 15. Build Signed Release APK
-      # ==========================================
       - name: Build Signed Release APK
         working-directory: ${{ env.PROJECT_DIR }}
         env:
@@ -437,35 +204,33 @@ jobs:
         run: |
           set -e
 
-          echo "Checking release signing secrets..."
+          echo "Checking signing secrets..."
 
           if [ -z "$KEYSTORE_BASE64" ] || \
              [ -z "$KEYSTORE_PASSWORD" ] || \
              [ -z "$KEY_ALIAS" ] || \
              [ -z "$KEY_PASSWORD" ]; then
-            echo "ERROR: One or more signing secrets are missing."
+            echo "ERROR: A signing secret is missing."
             exit 1
           fi
-
-          echo "All signing secrets are available."
 
           export RELEASE_STORE_FILE="$RUNNER_TEMP/rafiq-release.keystore"
 
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RELEASE_STORE_FILE"
+          printf '%s' "$KEYSTORE_BASE64" \
+            | tr -d '[:space:]' \
+            | base64 --decode > "$RELEASE_STORE_FILE"
 
           if [ ! -s "$RELEASE_STORE_FILE" ]; then
-            echo "ERROR: Release keystore is empty."
+            echo "ERROR: Decoded keystore is empty."
             exit 1
           fi
-
-          echo "Validating release keystore..."
 
           keytool -list \
             -keystore "$RELEASE_STORE_FILE" \
             -storepass "$KEYSTORE_PASSWORD" \
             -alias "$KEY_ALIAS" > /dev/null
 
-          echo "Release keystore validated successfully."
+          echo "Release keystore validated."
 
           export RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD"
           export RELEASE_KEY_ALIAS="$KEY_ALIAS"
@@ -500,51 +265,38 @@ jobs:
 
                       releaseBuild.signingConfig = signing
 
-                      println("Rafiq release signing configured.")
+                      // Diagnostic: disable code and resource shrinking.
+                      releaseBuild.minifyEnabled = false
+                      releaseBuild.shrinkResources = false
+
+                      println("Release signing configured; shrinking disabled.")
                   }
               }
           }
           GRADLE
 
           cd android
-
           chmod +x gradlew
 
-          echo "Cleaning Gradle..."
           ./gradlew clean
 
-          echo "Building signed Release APK..."
           ./gradlew assembleRelease \
             -I "$RUNNER_TEMP/release-signing.init.gradle" \
             --stacktrace
 
-          echo "Searching for Release APK..."
+          APK="app/build/outputs/apk/release/app-release.apk"
 
-          mapfile -t APKS < <(
-            find app/build/outputs/apk \
-              -type f \
-              -name "*.apk" \
-              | sort
-          )
-
-          if [ "${#APKS[@]}" -eq 0 ]; then
-            echo "ERROR: Release APK was not generated."
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: Release APK not found."
             find app/build/outputs -type f || true
             exit 1
           fi
 
-          APK="${APKS[0]}"
-
-          echo "Verifying APK signature..."
-
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" \
-            -type f \
-            -name apksigner \
-            | sort -V \
-            | tail -1)
+            -type f -name apksigner | sort -V | tail -1)
 
           if [ -z "$APKSIGNER" ]; then
-            echo "ERROR: apksigner was not found."
+            echo "ERROR: apksigner not found."
             exit 1
           fi
 
@@ -552,15 +304,9 @@ jobs:
 
           cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
 
-          echo "========================================"
-          echo "SIGNED RELEASE APK BUILD SUCCESSFUL"
-          echo "========================================"
-
+          echo "Signed Release APK created successfully."
           ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
 
-      # ==========================================
-      # 16. Upload APK artifact
-      # ==========================================
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -568,10 +314,6 @@ jobs:
           path: rafiq-almuslim-2.apk
           if-no-files-found: error
 
-
-      # ==========================================
-      # 17. Create GitHub Release
-      # ==========================================
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -580,14 +322,7 @@ jobs:
 
           TAG="rafiq2-${GITHUB_RUN_NUMBER}"
 
-          echo "Creating release: $TAG"
-
           gh release create "$TAG" \
-            "rafiq-almuslim-2.apk" \
+            rafiq-almuslim-2.apk \
             --title "Rafiq Al-Muslim 2 - ${GITHUB_RUN_NUMBER}" \
-            --notes "Rafiq Al-Muslim 2 APK"
-
-          echo ""
-          echo "========================================"
-          echo "RELEASE CREATED SUCCESSFULLY"
-          echo "========================================"
+            --notes "Rafiq Al-Muslim 2 signed release APK"
