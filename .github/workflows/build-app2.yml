@@ -423,55 +423,140 @@ jobs:
           echo "Android project check passed."
 
 
+      
       # ==========================================
-      # 15. Build APK
+      # 15. Build Signed Release APK
       # ==========================================
-      - name: Build APK
+      - name: Build Signed Release APK
         working-directory: ${{ env.PROJECT_DIR }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -e
+
+          echo "Checking release signing secrets..."
+
+          if [ -z "$KEYSTORE_BASE64" ] || \
+             [ -z "$KEYSTORE_PASSWORD" ] || \
+             [ -z "$KEY_ALIAS" ] || \
+             [ -z "$KEY_PASSWORD" ]; then
+            echo "ERROR: One or more signing secrets are missing."
+            exit 1
+          fi
+
+          echo "All signing secrets are available."
+
+          export RELEASE_STORE_FILE="$RUNNER_TEMP/rafiq-release.keystore"
+
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RELEASE_STORE_FILE"
+
+          if [ ! -s "$RELEASE_STORE_FILE" ]; then
+            echo "ERROR: Release keystore is empty."
+            exit 1
+          fi
+
+          echo "Validating release keystore..."
+
+          keytool -list \
+            -keystore "$RELEASE_STORE_FILE" \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -alias "$KEY_ALIAS" > /dev/null
+
+          echo "Release keystore validated successfully."
+
+          export RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD"
+          export RELEASE_KEY_ALIAS="$KEY_ALIAS"
+          export RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+
+          cat > "$RUNNER_TEMP/release-signing.init.gradle" <<'GRADLE'
+          allprojects {
+              afterEvaluate { project ->
+                  if (project.plugins.hasPlugin("com.android.application")) {
+                      def android = project.extensions.findByName("android")
+
+                      if (android == null) {
+                          throw new GradleException("Android extension not found")
+                      }
+
+                      def signing = android.signingConfigs.findByName("release")
+
+                      if (signing == null) {
+                          signing = android.signingConfigs.create("release")
+                      }
+
+                      signing.storeFile = new File(System.getenv("RELEASE_STORE_FILE"))
+                      signing.storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                      signing.keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                      signing.keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+
+                      def releaseBuild = android.buildTypes.findByName("release")
+
+                      if (releaseBuild == null) {
+                          throw new GradleException("Release build type not found")
+                      }
+
+                      releaseBuild.signingConfig = signing
+
+                      println("Rafiq release signing configured.")
+                  }
+              }
+          }
+          GRADLE
 
           cd android
 
           chmod +x gradlew
 
           echo "Cleaning Gradle..."
-
           ./gradlew clean
 
-          echo ""
-          echo "Building Debug APK..."
+          echo "Building signed Release APK..."
+          ./gradlew assembleRelease \
+            -I "$RUNNER_TEMP/release-signing.init.gradle" \
+            --stacktrace
 
-          ./gradlew assembleDebug --stacktrace
+          echo "Searching for Release APK..."
 
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-
-          echo ""
-
-          if [ ! -f "$APK" ]; then
-            echo "ERROR: APK was not generated!"
-
-            echo ""
-            echo "Available output files:"
-
-            find app/build/outputs \
+          mapfile -t APKS < <(
+            find app/build/outputs/apk \
               -type f \
-              -print || true
+              -name "*.apk" \
+              | sort
+          )
 
+          if [ "${#APKS[@]}" -eq 0 ]; then
+            echo "ERROR: Release APK was not generated."
+            find app/build/outputs -type f || true
             exit 1
           fi
 
-          cp "$APK" \
-            "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
+          APK="${APKS[0]}"
 
-          echo ""
+          echo "Verifying APK signature..."
+
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" \
+            -type f \
+            -name apksigner \
+            | sort -V \
+            | tail -1)
+
+          if [ -z "$APKSIGNER" ]; then
+            echo "ERROR: apksigner was not found."
+            exit 1
+          fi
+
+          "$APKSIGNER" verify --verbose "$APK"
+
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
+
           echo "========================================"
-          echo "APK BUILD SUCCESSFUL"
+          echo "SIGNED RELEASE APK BUILD SUCCESSFUL"
           echo "========================================"
 
-          ls -lh \
-            "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
-
+          ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
 
       # ==========================================
       # 16. Upload APK artifact
