@@ -215,7 +215,6 @@ jobs:
           echo ""
           echo "Installing AdMob..."
 
-          npm install @capacitor-community/admob@6
 
           echo ""
           echo "Dependencies installed successfully."
