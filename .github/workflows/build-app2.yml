@@ -260,8 +260,48 @@ jobs:
 
 
       # ==========================================
-      # 11. Restore debug keystore
+      # 11. Fix MainActivity lifecycle visibility
       # ==========================================
+      # ==========================================
+      - name: Fix MainActivity lifecycle visibility
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          python3 - <<'PYFIX'
+          from pathlib import Path
+          import re
+
+          roots = [
+              Path("android/app/src/main/java"),
+              Path("native-assets/widget")
+          ]
+
+          found = False
+          for root in roots:
+              if not root.exists():
+                  continue
+              for file in root.rglob("MainActivity.java*"):
+                  content = file.read_text(encoding="utf-8")
+                  if "onDestroy" not in content:
+                      continue
+                  found = True
+                  updated = re.sub(
+                      r'\bprotected(\s+void\s+onDestroy\s*\()',
+                      r'public\1',
+                      content
+                  )
+                  if updated != content:
+                      file.write_text(updated, encoding="utf-8")
+                      print(f"Fixed: {file}")
+                  elif re.search(r'\bpublic\s+void\s+onDestroy\s*\(', content):
+                      print(f"Already correct: {file}")
+                  else:
+                      raise SystemExit(f"Unexpected onDestroy declaration: {file}")
+
+          if not found:
+              raise SystemExit("ERROR: MainActivity onDestroy was not found")
+          PYFIX
+
       - name: Restore Debug Keystore
         uses: actions/cache@v4
         with:
