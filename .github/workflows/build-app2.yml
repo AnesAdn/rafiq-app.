@@ -3,6 +3,11 @@ name: Build Rafiq Al-Muslim 2 APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - app2.zip
 
 permissions:
   contents: write
