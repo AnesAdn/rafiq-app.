@@ -129,7 +129,281 @@ jobs:
           echo "=== Manifest media service declarations ==="
           grep -n -E -C 4 'MediaSessionService|MediaLibraryService|mediaPlayback|POST_NOTIFICATIONS|FOREGROUND_SERVICE|WAKE_LOCK' android/app/src/main/AndroidManifest.xml || true
           echo "=== Native media service source files ==="
-          find android/app/src/main native-assets -type f \\( -name '*.java' -o -name '*.kt' \\) 2>/dev/null | grep -Ei 'Quran|Media|Playback|Service' || true
+          find android/app/src/main native-assets -type f 2>/dev/null | grep -E '\\.(java|kt)
+          echo "=== Media session implementation markers ==="
+          grep -R -n -E -C 3 'MediaSessionService|MediaSession\\.Builder|setSessionActivity|setMediaNotificationProvider|setCustomLayout|onGetSession|onUpdateNotification|startForeground|setPlaybackState|setAvailableCommands' android/app/src/main native-assets 2>/dev/null | head -260 || true
+          echo "=== Notification channels and permission request markers ==="
+          grep -R -n -E -C 2 'NotificationChannel|IMPORTANCE_LOW|IMPORTANCE_DEFAULT|POST_NOTIFICATIONS|requestPermissions|notification permission' android/app/src/main native-assets www src 2>/dev/null | head -180 || true
+
+      - name: Fix MainActivity lifecycle visibility
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          roots = [
+              Path("android/app/src/main/java"),
+              Path("native-assets/widget")
+          ]
+
+          found = False
+
+          for root in roots:
+              if not root.exists():
+                  continue
+
+              for file in root.rglob("MainActivity.java*"):
+                  content = file.read_text(encoding="utf-8")
+
+                  if "onDestroy" not in content:
+                      continue
+
+                  found = True
+
+                  updated = re.sub(
+                      r'\bprotected(\s+void\s+onDestroy\s*\()',
+                      r'public\1',
+                      content
+                  )
+
+                  if updated != content:
+                      file.write_text(updated, encoding="utf-8")
+                      print(f"Fixed: {file}")
+                  elif re.search(r'\bpublic\s+void\s+onDestroy\s*\(', content):
+                      print(f"Already correct: {file}")
+                  else:
+                      raise SystemExit(f"Unexpected declaration: {file}")
+
+          if not found:
+              raise SystemExit("MainActivity onDestroy was not found")
+          PY
+
+      - name: Configure AdMob
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          test -f "$MANIFEST"
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          content = path.read_text(encoding="utf-8")
+
+          admob = (
+              '        <meta-data '
+              'android:name="com.google.android.gms.ads.APPLICATION_ID" '
+              'android:value="ca-app-pub-6630383601701998~1024264367"/>\n'
+          )
+
+          if "com.google.android.gms.ads.APPLICATION_ID" not in content:
+              if "</application>" not in content:
+                  raise SystemExit("AndroidManifest application tag not found")
+
+              content = content.replace(
+                  "</application>",
+                  admob + "    </application>"
+              )
+
+              path.write_text(content, encoding="utf-8")
+              print("AdMob App ID added.")
+          else:
+              print("AdMob App ID already exists.")
+          PY
+
+      - name: Check Android project
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          test -f android/gradlew
+          test -f android/app/src/main/AndroidManifest.xml
+          chmod +x android/gradlew
+          echo "Android project check passed."
+
+      - name: Build Signed Release APK
+        working-directory: ${{ env.PROJECT_DIR }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+
+          echo "Checking signing secrets..."
+
+          if [ -z "$KEYSTORE_BASE64" ] || \
+             [ -z "$KEYSTORE_PASSWORD" ] || \
+             [ -z "$KEY_ALIAS" ] || \
+             [ -z "$KEY_PASSWORD" ]; then
+            echo "ERROR: A signing secret is missing."
+            exit 1
+          fi
+
+          export RELEASE_STORE_FILE="$RUNNER_TEMP/rafiq-release.keystore"
+
+          printf '%s' "$KEYSTORE_BASE64" \
+            | tr -d '[:space:]' \
+            | base64 --decode > "$RELEASE_STORE_FILE"
+
+          if [ ! -s "$RELEASE_STORE_FILE" ]; then
+            echo "ERROR: Decoded keystore is empty."
+            exit 1
+          fi
+
+          keytool -list \
+            -keystore "$RELEASE_STORE_FILE" \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -alias "$KEY_ALIAS" > /dev/null
+
+          echo "Release keystore validated."
+
+          echo "=== Release signing certificate fingerprints ==="
+          keytool -list -v \
+            -keystore "$RELEASE_STORE_FILE" \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -alias "$KEY_ALIAS" \
+            | grep -E "^(Alias name:|Owner:|Issuer:|Serial number:|Valid from:|Certificate fingerprints:|[[:space:]]*SHA1:|[[:space:]]*SHA256:)" || true
+          echo "=== End certificate fingerprints ==="
+
+          export RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD"
+          export RELEASE_KEY_ALIAS="$KEY_ALIAS"
+          export RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+
+          cat > "$RUNNER_TEMP/release-signing.init.gradle" <<'GRADLE'
+          allprojects {
+              afterEvaluate { project ->
+                  if (project.plugins.hasPlugin("com.android.application")) {
+                      def android = project.extensions.findByName("android")
+
+                      if (android == null) {
+                          throw new GradleException("Android extension not found")
+                      }
+
+                      def signing = android.signingConfigs.findByName("release")
+
+                      if (signing == null) {
+                          signing = android.signingConfigs.create("release")
+                      }
+
+                      signing.storeFile = new File(System.getenv("RELEASE_STORE_FILE"))
+                      signing.storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                      signing.keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                      signing.keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+
+                      def releaseBuild = android.buildTypes.findByName("release")
+
+                      if (releaseBuild == null) {
+                          throw new GradleException("Release build type not found")
+                      }
+
+                      releaseBuild.signingConfig = signing
+
+                      // Diagnostic: disable code and resource shrinking.
+                      releaseBuild.minifyEnabled = false
+                      releaseBuild.shrinkResources = false
+
+                      println("Release signing configured; shrinking disabled.")
+                  }
+              }
+          }
+          GRADLE
+
+          cd android
+          chmod +x gradlew
+
+          # Retry only transient Maven/Google repository throttling or server errors.
+          # Limit Gradle workers to reduce bursts of parallel dependency requests.
+          gradle_retry() {
+            local attempt=1
+            local max_attempts=4
+            local log_file
+            local status
+
+            while [ "$attempt" -le "$max_attempts" ]; do
+              log_file="$RUNNER_TEMP/gradle-attempt-$attempt.log"
+              echo "Gradle attempt $attempt/$max_attempts: $*"
+
+              set +e
+              ./gradlew --no-daemon --max-workers=2 "$@" 2>&1 | tee "$log_file"
+              status=${PIPESTATUS[0]}
+              set -e
+
+              if [ "$status" -eq 0 ]; then
+                return 0
+              fi
+
+              if ! grep -Eqi '429|Too Many Requests|HTTP[^[:alnum:]]*5[0-9][0-9]|status code: 5[0-9][0-9]' "$log_file"; then
+                echo "Non-transient Gradle failure; stopping retries."
+                return "$status"
+              fi
+
+              if [ "$attempt" -lt "$max_attempts" ]; then
+                delay=$((attempt * 30))
+                echo "Repository throttling/server error detected. Waiting ${delay}s before retry."
+                sleep "$delay"
+              fi
+
+              attempt=$((attempt + 1))
+            done
+
+            echo "Gradle failed after $max_attempts attempts."
+            return 1
+          }
+
+          gradle_retry clean
+
+          gradle_retry assembleRelease \
+            -I "$RUNNER_TEMP/release-signing.init.gradle" \
+            --stacktrace
+
+          APK="app/build/outputs/apk/release/app-release.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: Release APK not found."
+            find app/build/outputs -type f || true
+            exit 1
+          fi
+
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" \
+            -type f -name apksigner | sort -V | tail -1)
+
+          if [ -z "$APKSIGNER" ]; then
+            echo "ERROR: apksigner not found."
+            exit 1
+          fi
+
+          "$APKSIGNER" verify --verbose "$APK"
+
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
+
+          echo "Signed Release APK created successfully."
+          ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim-2.apk"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-2-apk
+          path: rafiq-almuslim-2.apk
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+
+          TAG="rafiq2-${GITHUB_RUN_NUMBER}"
+
+          gh release create "$TAG" \
+            rafiq-almuslim-2.apk \
+            --title "Rafiq Al-Muslim 2 - ${GITHUB_RUN_NUMBER}" \
+            --notes "Rafiq Al-Muslim 2 signed release APK"
+ | grep -Ei 'Quran|Media|Playback|Service' || true
           echo "=== Media session implementation markers ==="
           grep -R -n -E -C 3 'MediaSessionService|MediaSession\\.Builder|setSessionActivity|setMediaNotificationProvider|setCustomLayout|onGetSession|onUpdateNotification|startForeground|setPlaybackState|setAvailableCommands' android/app/src/main native-assets 2>/dev/null | head -260 || true
           echo "=== Notification channels and permission request markers ==="
