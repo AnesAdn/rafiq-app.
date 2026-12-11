@@ -1,0 +1,95 @@
+name: Inspect Rafiq media and prayer reward sources
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/inspect-features.yml
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and inspect current app2.zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -tq app2.zip
+          mkdir project2
+          unzip -q app2.zip -d project2
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, json
+
+          root = Path("project2")
+          pkg_files = list(root.rglob("package.json"))
+          if not pkg_files:
+              raise SystemExit("No package.json inside app2.zip")
+          pkg_path = pkg_files[0]
+          app = pkg_path.parent
+          print("=== PROJECT ROOT ===")
+          print(app)
+          pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
+          print("VERSION:", pkg.get("version"), "RELEASE:", pkg.get("release"))
+
+          files = []
+          extensions = {".js", ".html", ".java", ".kt", ".xml", ".gradle", ".json", ".css", ".ts"}
+          for p in app.rglob("*"):
+              if not p.is_file() or p.suffix.lower() not in extensions:
+                  continue
+              if any(x in p.parts for x in ("node_modules", ".git", "build", "dist")):
+                  continue
+              if p.stat().st_size > 2_000_000:
+                  continue
+              files.append(p)
+
+          buckets = {
+            "MEDIA SERVICE / NOTIFICATION": re.compile(
+              r"MediaSessionService|MediaSession|Media3|AudioBgService|MediaStyle|"
+              r"setMediaSession|setPlaybackState|startForeground|mediaSession|"
+              r"Notification\.MediaStyle|MediaNotification|QuranMediaService|"
+              r"foregroundServiceType|POST_NOTIFICATIONS", re.I),
+            "PRAYER COMPLETION / REWARD": re.compile(
+              r"جائزة|مكافأة|مكافآت|أكملت|أتممت|الصلوات الخمس|صلوات اليوم|"
+              r"خمس صلوات|إنجاز الصلاة|reward|prayer.?complete|completed.?prayer|"
+              r"prayer.?streak|daily.?prayer|prayer.?log|five.?prayer|"
+              r"all.?prayers|prayers.?done|prayer.?award", re.I),
+            "PLAYER COMMAND / BRIDGE": re.compile(
+              r"playbackState|playFromMediaId|onPlay|onPause|onSkipToNext|"
+              r"onStop|media.?command|QURAN_(PLAY|PAUSE|NEXT|PREVIOUS)|"
+              r"audioPlayer|currentAudio|audio\.play|audio\.pause|"
+              r"MediaController|MediaButtonReceiver", re.I)
+          }
+
+          for label, pattern in buckets.items():
+              print("\\n===== " + label + " =====")
+              hits = []
+              for p in files:
+                  try:
+                      lines = p.read_text(encoding="utf-8").splitlines()
+                  except Exception:
+                      continue
+                  if len(lines) > 15000:
+                      continue
+                  for i, line in enumerate(lines):
+                      if pattern.search(line):
+                          # Ignore giant single-line/minified bundles.
+                          if len(line) > 1200:
+                              continue
+                          hits.append((p.relative_to(app).as_posix(), i + 1, line.strip()))
+              print("MATCH COUNT:", len(hits))
+              for path, line_no, line in hits[:100]:
+                  print(f"{path}:{line_no}: {line[:500]}")
+              if len(hits) > 100:
+                  print("... truncated", len(hits)-100, "additional matches")
+          print("\\n=== CANDIDATE SOURCE FILES ===")
+          for p in files:
+              s = p.relative_to(app).as_posix()
+              if any(k in s.lower() for k in ("media", "audio", "prayer", "home", "index", "notification")):
+                  print(s)
+          PY
