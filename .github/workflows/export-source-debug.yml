@@ -1,0 +1,30 @@
+name: Export Rafiq source for one-time inspection
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/export-source-debug.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package exact Build 108 source archive
+        run: |
+          set -euo pipefail
+          test -s app2.zip
+          unzip -tq app2.zip
+          mkdir -p export
+          cp app2.zip export/app2-build108-source.zip
+      - name: Upload exact source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-build108-source-inspection
+          path: export/app2-build108-source.zip
+          if-no-files-found: error
+          retention-days: 1
