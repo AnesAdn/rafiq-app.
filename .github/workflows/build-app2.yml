@@ -232,6 +232,14 @@ jobs:
 
           echo "Release keystore validated."
 
+          echo "=== Release signing certificate fingerprints ==="
+          keytool -list -v \
+            -keystore "$RELEASE_STORE_FILE" \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -alias "$KEY_ALIAS" \
+            | grep -E "^(Alias name:|Owner:|Issuer:|Serial number:|Valid from:|Certificate fingerprints:|[[:space:]]*SHA1:|[[:space:]]*SHA256:)" || true
+          echo "=== End certificate fingerprints ==="
+
           export RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD"
           export RELEASE_KEY_ALIAS="$KEY_ALIAS"
           export RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
