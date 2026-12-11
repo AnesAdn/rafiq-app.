@@ -8,6 +8,7 @@ on:
       - main
     paths:
       - app2.zip
+      - .github/workflows/build-app2.yml
 
 permissions:
   contents: write
@@ -86,12 +87,12 @@ jobs:
               config = json.load(f)
 
           config["appId"] = "com.muslimpartnerstudio.rafiqalmuslim2"
-          config["appName"] = "رفيق المسلم 2"
+          # Preserve the canonical Arabic display name enforced by release integrity.
 
           with open(path, "w", encoding="utf-8") as f:
               json.dump(config, f, ensure_ascii=False, indent=2)
 
-          print("Capacitor configuration updated.")
+          print("Capacitor application ID updated; canonical display name preserved.")
           PY
 
       - name: Install dependencies
