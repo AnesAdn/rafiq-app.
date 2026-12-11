@@ -122,6 +122,19 @@ jobs:
 
           npx cap sync android
 
+      - name: Diagnose Quran media notification integration
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          echo "=== Manifest media service declarations ==="
+          grep -n -E -C 4 'MediaSessionService|MediaLibraryService|mediaPlayback|POST_NOTIFICATIONS|FOREGROUND_SERVICE|WAKE_LOCK' android/app/src/main/AndroidManifest.xml || true
+          echo "=== Native media service source files ==="
+          find android/app/src/main native-assets -type f \\( -name '*.java' -o -name '*.kt' \\) 2>/dev/null | grep -Ei 'Quran|Media|Playback|Service' || true
+          echo "=== Media session implementation markers ==="
+          grep -R -n -E -C 3 'MediaSessionService|MediaSession\\.Builder|setSessionActivity|setMediaNotificationProvider|setCustomLayout|onGetSession|onUpdateNotification|startForeground|setPlaybackState|setAvailableCommands' android/app/src/main native-assets 2>/dev/null | head -260 || true
+          echo "=== Notification channels and permission request markers ==="
+          grep -R -n -E -C 2 'NotificationChannel|IMPORTANCE_LOW|IMPORTANCE_DEFAULT|POST_NOTIFICATIONS|requestPermissions|notification permission' android/app/src/main native-assets www src 2>/dev/null | head -180 || true
+
       - name: Fix MainActivity lifecycle visibility
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
