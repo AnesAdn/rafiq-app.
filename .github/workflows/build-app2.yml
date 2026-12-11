@@ -26,6 +26,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Setup Gradle and cache dependencies
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
@@ -286,9 +291,48 @@ jobs:
           cd android
           chmod +x gradlew
 
-          ./gradlew clean
+          # Retry only transient Maven/Google repository throttling or server errors.
+          # Limit Gradle workers to reduce bursts of parallel dependency requests.
+          gradle_retry() {
+            local attempt=1
+            local max_attempts=4
+            local log_file
+            local status
 
-          ./gradlew assembleRelease \
+            while [ "$attempt" -le "$max_attempts" ]; do
+              log_file="$RUNNER_TEMP/gradle-attempt-$attempt.log"
+              echo "Gradle attempt $attempt/$max_attempts: $*"
+
+              set +e
+              ./gradlew --no-daemon --max-workers=2 "$@" 2>&1 | tee "$log_file"
+              status=${PIPESTATUS[0]}
+              set -e
+
+              if [ "$status" -eq 0 ]; then
+                return 0
+              fi
+
+              if ! grep -Eqi '429|Too Many Requests|HTTP[^[:alnum:]]*5[0-9][0-9]|status code: 5[0-9][0-9]' "$log_file"; then
+                echo "Non-transient Gradle failure; stopping retries."
+                return "$status"
+              fi
+
+              if [ "$attempt" -lt "$max_attempts" ]; then
+                delay=$((attempt * 30))
+                echo "Repository throttling/server error detected. Waiting ${delay}s before retry."
+                sleep "$delay"
+              fi
+
+              attempt=$((attempt + 1))
+            done
+
+            echo "Gradle failed after $max_attempts attempts."
+            return 1
+          }
+
+          gradle_retry clean
+
+          gradle_retry assembleRelease \
             -I "$RUNNER_TEMP/release-signing.init.gradle" \
             --stacktrace
 
