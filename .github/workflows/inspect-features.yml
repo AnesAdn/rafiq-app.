@@ -38,10 +38,10 @@ jobs:
                   for i in range(lo,min(hi,len(ls))+1):
                       print(f"{i}: {ls[i-1]}")
 
-          show("native-assets/audio/QuranMediaService.java.tpl",[(355,464)])
-          show("native-assets/audio/RafiqMediaPlayerPlugin.java.tpl",[(260,400)])
-          show("www/index.html",[(995,1085)])
-          show("www/v8.js",[(175,245)])
+          show("native-assets/audio/QuranMediaService.java.tpl",[(1,464)])
+          show("native-assets/audio/RafiqMediaPlayerPlugin.java.tpl",[(1,400)])
+          show("www/index.html",[(950,1012),(1030,1080)])
+          show("www/v8.js",[(1,277)])
           show("native-assets/widget/MainActivity.java.tpl",[(90,166)])
 
           print("\\n===== CSS TRACKER/REWARD STYLES =====")
