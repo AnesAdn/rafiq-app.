@@ -1,4 +1,4 @@
-name: Inspect Rafiq media and prayer reward sources (source dump)
+name: Inspect Rafiq media and prayer reward sources (targeted)
 
 on:
   push:
@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract and print exact native and UI source
+      - name: Print only remaining Media3 service and prayer tracker implementation
         shell: bash
         run: |
           set -euo pipefail
@@ -22,43 +22,40 @@ jobs:
           from pathlib import Path
           import json
 
-          root = Path("project2")
-          app = next(root.rglob("package.json")).parent
-          print("APP_ROOT:", app)
-          print("RELEASE:", json.loads((app / "package.json").read_text())["release"])
+          app = next(Path("project2").rglob("package.json")).parent
+          print("RELEASE", json.loads((app / "package.json").read_text())["release"])
 
-          def show(rel, start=1, end=9999):
-              p = app / rel
-              print("\\n===== SOURCE:", rel, "=====")
+          def show(rel, ranges):
+              p=app/rel
+              print("\\n===== "+rel+" =====")
               if not p.exists():
-                  print("MISSING")
-                  return
-              lines = p.read_text(encoding="utf-8").splitlines()
-              print("LINES:", len(lines))
-              for i in range(max(1,start), min(len(lines),end)+1):
-                  print(f"{i}: {lines[i-1]}")
+                  print("MISSING"); return
+              ls=p.read_text(encoding="utf-8").splitlines()
+              print("TOTAL LINES",len(ls))
+              for lo,hi in ranges:
+                  print(f"--- lines {lo}-{hi} ---")
+                  for i in range(lo,min(hi,len(ls))+1):
+                      print(f"{i}: {ls[i-1]}")
 
-          for rel in [
-              "native-assets/audio/QuranMediaService.java.tpl",
-              "native-assets/audio/RafiqMediaPlayerPlugin.java.tpl",
-              "www/native-audio.js",
-              "native-assets/widget/MainActivity.java.tpl",
-              "scripts/patch-android.js"
-          ]:
-              show(rel,1,360)
+          show("native-assets/audio/QuranMediaService.java.tpl",[(355,464)])
+          show("native-assets/audio/RafiqMediaPlayerPlugin.java.tpl",[(260,400)])
+          show("www/index.html",[(995,1085)])
+          show("www/v8.js",[(175,245)])
+          show("native-assets/widget/MainActivity.java.tpl",[(90,166)])
 
-          show("www/index.html",950,995)
-          show("www/index.html",1040,1090)
-          show("www/v8.js",170,250)
-          show("www/v7.js",150,225)
-          show("www/v23.js",110,190)
-
-          print("\\n===== NATIVE AUDIO / WIDGET FILE LIST =====")
-          for rel in ["native-assets/audio","native-assets/widget","native-assets/res/xml","native-assets/res/drawable"]:
-              d=app/rel
-              if d.exists():
-                  print("--",rel)
-                  for p in sorted(d.rglob("*")):
-                      if p.is_file():
-                          print(p.relative_to(app))
+          print("\\n===== CSS TRACKER/REWARD STYLES =====")
+          for p in app.glob("www/*.css"):
+              ls=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+              matched=[]
+              for i,line in enumerate(ls):
+                  if any(k in line.lower() for k in (".cf", "#toast", "#dash", ".dr", ".bars", ".dn")):
+                      a=max(0,i-2); b=min(len(ls),i+5)
+                      matched.append((a,b))
+              if matched:
+                  print("--",p.relative_to(app))
+                  seen=set()
+                  for a,b in matched:
+                      if (a,b) in seen: continue
+                      seen.add((a,b))
+                      for i in range(a,b): print(f"{i+1}: {ls[i]}")
           PY
