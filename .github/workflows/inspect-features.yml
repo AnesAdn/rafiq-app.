@@ -1,10 +1,8 @@
-name: Inspect Rafiq media and prayer reward sources (diagnostic)
+name: Inspect Rafiq media and prayer reward sources (source dump)
 
 on:
   push:
     branches: [main]
-    paths:
-      - .github/workflows/inspect-features.yml
 
 permissions:
   contents: read
