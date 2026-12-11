@@ -1,4 +1,4 @@
-name: Inspect Rafiq media and prayer reward sources
+name: Inspect Rafiq media and prayer reward sources (diagnostic)
 
 on:
   push:
