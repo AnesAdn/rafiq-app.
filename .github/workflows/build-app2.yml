@@ -125,14 +125,36 @@ jobs:
       - name: Diagnose Quran media notification integration
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
-          set -e
-          echo "=== Manifest media service declarations ==="
-          grep -n -E -C 4 'MediaSessionService|MediaLibraryService|mediaPlayback|POST_NOTIFICATIONS|FOREGROUND_SERVICE|WAKE_LOCK' android/app/src/main/AndroidManifest.xml || true
-          echo "=== Native media service source files ==="
-          find android/app/src/main native-assets -type f 2>/dev/null | grep -E '\\.(java|kt)          echo "=== Media session implementation markers ==="
-          grep -R -n -E -C 3 'MediaSessionService|MediaSession\\.Builder|setSessionActivity|setMediaNotificationProvider|setCustomLayout|onGetSession|onUpdateNotification|startForeground|setPlaybackState|setAvailableCommands' android/app/src/main native-assets 2>/dev/null | head -260 || true
-          echo "=== Notification channels and permission request markers ==="
-          grep -R -n -E -C 2 'NotificationChannel|IMPORTANCE_LOW|IMPORTANCE_DEFAULT|POST_NOTIFICATIONS|requestPermissions|notification permission' android/app/src/main native-assets www src 2>/dev/null | head -180 || true
+          python3 - <<'PY'
+          from pathlib import Path
+          roots = [Path("android/app/src/main"), Path("native-assets")]
+          needles = ("MediaSessionService", "MediaSession.Builder", "setSessionActivity",
+                     "onGetSession", "onUpdateNotification", "startForeground",
+                     "NotificationChannel", "POST_NOTIFICATIONS", "mediaPlayback")
+          print("=== Manifest ===")
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if manifest.exists():
+              lines = manifest.read_text(encoding="utf-8").splitlines()
+              for i, line in enumerate(lines):
+                  if any(n in line for n in needles):
+                      print(f"{i+1}: " + "\n".join(lines[max(0,i-2):min(len(lines),i+3)]))
+          print("=== Native source matches ===")
+          for root in roots:
+              if not root.exists():
+                  continue
+              for p in root.rglob("*"):
+                  if p.suffix not in (".java", ".kt", ".xml"):
+                      continue
+                  try:
+                      lines = p.read_text(encoding="utf-8").splitlines()
+                  except Exception:
+                      continue
+                  hits = [i for i, line in enumerate(lines) if any(n in line for n in needles)]
+                  if hits:
+                      print(f"--- {p} ---")
+                      for i in hits[:30]:
+                          print(f"{i+1}: " + "\n".join(lines[max(0,i-2):min(len(lines),i+3)]))
+          PY
 
       - name: Fix MainActivity lifecycle visibility
         working-directory: ${{ env.PROJECT_DIR }}
