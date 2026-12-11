@@ -1,6 +1,7 @@
 name: Inspect Rafiq media and prayer reward sources (targeted)
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
 
