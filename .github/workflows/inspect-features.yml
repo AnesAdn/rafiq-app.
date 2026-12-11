@@ -42,6 +42,13 @@ jobs:
           show("native-assets/audio/RafiqMediaPlayerPlugin.java.tpl",[(1,400)])
           show("www/index.html",[(950,1012),(1030,1080)])
           show("www/v8.js",[(1,277)])
+          show("www/native-audio.js",[(1,500)])
+          print("\\n===== MEDIA BRIDGE REFERENCES =====")
+          for p in (app/"www").glob("*.js"):
+              ls=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+              for i,line in enumerate(ls):
+                  if any(k in line for k in ("setAyahQueue","setPlaylist","RafiqNativeAudio","__rafiqFullAudio")):
+                      print(f"{p.name}:{i+1}: {line[:500]}")
           show("native-assets/widget/MainActivity.java.tpl",[(90,166)])
 
           print("\\n===== CSS TRACKER/REWARD STYLES =====")
