@@ -100,6 +100,12 @@ jobs:
           set -e
           npm install
 
+      - name: Verify source and native Media3 contracts
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          npm run verify
+
       - name: Prepare Android project
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
