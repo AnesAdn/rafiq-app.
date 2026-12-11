@@ -3,8 +3,6 @@ name: Export Rafiq source for one-time inspection
 on:
   push:
     branches: [main]
-    paths:
-      - ".github/workflows/export-source-debug.yml"
 
 permissions:
   contents: read
