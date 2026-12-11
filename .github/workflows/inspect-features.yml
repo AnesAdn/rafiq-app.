@@ -49,7 +49,18 @@ jobs:
               for i,line in enumerate(ls):
                   if any(k in line for k in ("setAyahQueue","setPlaylist","RafiqNativeAudio","__rafiqFullAudio")):
                       print(f"{p.name}:{i+1}: {line[:500]}")
-          show("native-assets/widget/MainActivity.java.tpl",[(90,166)])
+          show("native-assets/widget/MainActivity.java.tpl",[(1,166)])
+          show("scripts/patch-android.js",[(1,360)])
+          print("\\n===== NATIVE MANIFEST AND REGISTRATION FILES =====")
+          for p in app.rglob("*"):
+              if p.is_file() and (p.name in ("AndroidManifest.xml","capacitor.plugins.json") or "RafiqMediaPlayer" in p.name):
+                  print("FILE",p.relative_to(app))
+                  try:
+                      txt=p.read_text(encoding="utf-8",errors="ignore")
+                      for i,line in enumerate(txt.splitlines()[:260],1):
+                          if any(k in line for k in ("RafiqMediaPlayer","QuranMediaService","FOREGROUND_SERVICE","MediaSession","registerPlugin","<service","android:name=")):
+                              print(f"{i}: {line[:500]}")
+                  except Exception as e: print("READ ERROR",e)
 
           print("\\n===== NATIVE PLAYER CALL SITES =====")
           for p in (app/"www").rglob("*.js"):
