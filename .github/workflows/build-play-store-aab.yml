@@ -52,7 +52,7 @@ jobs:
           echo "Project: $PROJECT_DIR"
 
       - name: Configure Capacitor package ID
-        working-directory: \${{ env.PROJECT_DIR }}
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
           CONFIG=$(find . -type f -name capacitor.config.json -print -quit)
@@ -70,14 +70,14 @@ jobs:
           PY
 
       - name: Install dependencies and verify source
-        working-directory: \${{ env.PROJECT_DIR }}
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
           npm install
           npm run verify
 
       - name: Prepare Android project
-        working-directory: \${{ env.PROJECT_DIR }}
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
           if [ ! -d android ]; then
@@ -89,7 +89,7 @@ jobs:
           npx cap sync android
 
       - name: Fix MainActivity lifecycle visibility
-        working-directory: \${{ env.PROJECT_DIR }}
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
           python3 - <<'PY'
@@ -115,7 +115,7 @@ jobs:
           PY
 
       - name: Configure AdMob
-        working-directory: \${{ env.PROJECT_DIR }}
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
           MANIFEST="android/app/src/main/AndroidManifest.xml"
@@ -138,7 +138,7 @@ jobs:
           PY
 
       - name: Verify Android project
-        working-directory: \${{ env.PROJECT_DIR }}
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
           test -f android/gradlew
@@ -146,12 +146,12 @@ jobs:
           chmod +x android/gradlew
 
       - name: Build signed Release AAB
-        working-directory: \${{ env.PROJECT_DIR }}
+        working-directory: ${{ env.PROJECT_DIR }}
         env:
-          KEYSTORE_BASE64: \${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: \${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: \${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: \${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -e
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
@@ -203,7 +203,7 @@ jobs:
               local log_file="$RUNNER_TEMP/gradle-aab-attempt-$attempt.log"
               set +e
               ./gradlew --no-daemon --max-workers=2 "$@" 2>&1 | tee "$log_file"
-              local status=\${PIPESTATUS[0]}
+              local status=${PIPESTATUS[0]}
               set -e
               if [ "$status" -eq 0 ]; then return 0; fi
               if ! grep -Eqi '429|Too Many Requests|HTTP[^[:alnum:]]*5[0-9][0-9]|status code: 5[0-9][0-9]' "$log_file"; then
