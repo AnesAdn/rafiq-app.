@@ -1,0 +1,242 @@
+name: Build Rafiq Al-Muslim 2 Play Store AAB
+
+on:
+  push:
+    branches:
+      - play-store-aab
+    paths:
+      - .github/workflows/build-play-store-aab.yml
+      - app2.zip
+
+permissions:
+  contents: read
+
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle and cache dependencies
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Verify and extract app2.zip
+        run: |
+          set -e
+          test -f app2.zip
+          unzip -t app2.zip
+          mkdir -p project2
+          unzip -q app2.zip -d project2
+          PACKAGE_JSON=$(find project2 -type f -name package.json -print -quit)
+          test -n "$PACKAGE_JSON"
+          PROJECT_DIR=$(dirname "$PACKAGE_JSON")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Project: $PROJECT_DIR"
+
+      - name: Configure Capacitor package ID
+        working-directory: \${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          CONFIG=$(find . -type f -name capacitor.config.json -print -quit)
+          test -n "$CONFIG"
+          python3 - "$CONFIG" <<'PY'
+          import json
+          import sys
+          path = sys.argv[1]
+          with open(path, encoding="utf-8") as f:
+              config = json.load(f)
+          config["appId"] = "com.muslimpartnerstudio.rafiqalmuslim2"
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(config, f, ensure_ascii=False, indent=2)
+          print("Package ID set to com.muslimpartnerstudio.rafiqalmuslim2")
+          PY
+
+      - name: Install dependencies and verify source
+        working-directory: \${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          npm install
+          npm run verify
+
+      - name: Prepare Android project
+        working-directory: \${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          if [ -f scripts/patch-android.js ]; then
+            node scripts/patch-android.js
+          fi
+          npx cap sync android
+
+      - name: Fix MainActivity lifecycle visibility
+        working-directory: \${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          roots = [Path("android/app/src/main/java"), Path("native-assets/widget")]
+          found = False
+          for root in roots:
+              if not root.exists():
+                  continue
+              for file in root.rglob("MainActivity.java*"):
+                  content = file.read_text(encoding="utf-8")
+                  if "onDestroy" not in content:
+                      continue
+                  found = True
+                  updated = re.sub(r'\bprotected(\s+void\s+onDestroy\s*\()', r'public\1', content)
+                  if updated != content:
+                      file.write_text(updated, encoding="utf-8")
+                  elif not re.search(r'\bpublic\s+void\s+onDestroy\s*\(', content):
+                      raise SystemExit(f"Unexpected declaration: {file}")
+          if not found:
+              raise SystemExit("MainActivity onDestroy was not found")
+          PY
+
+      - name: Configure AdMob
+        working-directory: \${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          test -f "$MANIFEST"
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          content = path.read_text(encoding="utf-8")
+          admob = (
+              '        <meta-data '
+              'android:name="com.google.android.gms.ads.APPLICATION_ID" '
+              'android:value="ca-app-pub-6630383601701998~1024264367"/>\n'
+          )
+          if "com.google.android.gms.ads.APPLICATION_ID" not in content:
+              if "</application>" not in content:
+                  raise SystemExit("AndroidManifest application tag not found")
+              content = content.replace("</application>", admob + "    </application>")
+              path.write_text(content, encoding="utf-8")
+          print("AdMob App ID configured.")
+          PY
+
+      - name: Verify Android project
+        working-directory: \${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          test -f android/gradlew
+          test -f android/app/src/main/AndroidManifest.xml
+          chmod +x android/gradlew
+
+      - name: Build signed Release AAB
+        working-directory: \${{ env.PROJECT_DIR }}
+        env:
+          KEYSTORE_BASE64: \${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: \${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: \${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: \${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "ERROR: A signing secret is missing."
+            exit 1
+          fi
+
+          export RELEASE_STORE_FILE="$RUNNER_TEMP/rafiq-release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RELEASE_STORE_FILE"
+          test -s "$RELEASE_STORE_FILE"
+
+          keytool -list -keystore "$RELEASE_STORE_FILE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
+          echo "Release keystore validated."
+
+          export RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD"
+          export RELEASE_KEY_ALIAS="$KEY_ALIAS"
+          export RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+
+          cat > "$RUNNER_TEMP/release-signing.init.gradle" <<'GRADLE'
+          allprojects {
+              afterEvaluate { project ->
+                  if (project.plugins.hasPlugin("com.android.application")) {
+                      def android = project.extensions.findByName("android")
+                      if (android == null) throw new GradleException("Android extension not found")
+                      def signing = android.signingConfigs.findByName("release")
+                      if (signing == null) signing = android.signingConfigs.create("release")
+                      signing.storeFile = new File(System.getenv("RELEASE_STORE_FILE"))
+                      signing.storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                      signing.keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                      signing.keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+                      def releaseBuild = android.buildTypes.findByName("release")
+                      if (releaseBuild == null) throw new GradleException("Release build type not found")
+                      releaseBuild.signingConfig = signing
+                      releaseBuild.minifyEnabled = false
+                      releaseBuild.shrinkResources = false
+                      println("Release AAB signing configured.")
+                  }
+              }
+          }
+          GRADLE
+
+          cd android
+          chmod +x gradlew
+
+          gradle_retry() {
+            local attempt=1
+            local max_attempts=4
+            while [ "$attempt" -le "$max_attempts" ]; do
+              local log_file="$RUNNER_TEMP/gradle-aab-attempt-$attempt.log"
+              set +e
+              ./gradlew --no-daemon --max-workers=2 "$@" 2>&1 | tee "$log_file"
+              local status=\${PIPESTATUS[0]}
+              set -e
+              if [ "$status" -eq 0 ]; then return 0; fi
+              if ! grep -Eqi '429|Too Many Requests|HTTP[^[:alnum:]]*5[0-9][0-9]|status code: 5[0-9][0-9]' "$log_file"; then
+                return "$status"
+              fi
+              if [ "$attempt" -lt "$max_attempts" ]; then
+                sleep $((attempt * 30))
+              fi
+              attempt=$((attempt + 1))
+            done
+            return 1
+          }
+
+          gradle_retry clean
+          gradle_retry bundleRelease -I "$RUNNER_TEMP/release-signing.init.gradle" --stacktrace
+
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          if [ ! -f "$AAB" ]; then
+            echo "ERROR: Release AAB not found."
+            find app/build/outputs -type f || true
+            exit 1
+          fi
+
+          jarsigner -verify -verbose -certs "$AAB" > "$RUNNER_TEMP/aab-signature-check.txt"
+          keytool -printcert -jarfile "$AAB" > "$RUNNER_TEMP/aab-certificate.txt"
+          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2.aab"
+          echo "Signed AAB created and signature verified."
+          ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim-2.aab"
+
+      - name: Upload Play Store AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-2-play-store-aab
+          path: rafiq-almuslim-2.aab
+          if-no-files-found: error
+          retention-days: 30
