@@ -4,7 +4,7 @@
 
 ## الموقع الرسمي
 
-**[افتح موقع رفيق المسلم](https://anesadn.github.io/rafiq-site/)**
+**[افتح موقع رفيق المسلم](https://rafiq-al-muslim-dz.pages.dev/)**
 
 تعرّف على مزايا التطبيق، وشاهد صور الواجهات والفيديو التعريفي، واقرأ معلومات الإصدار وسياسة الخصوصية مباشرة من الموقع.
 
@@ -25,9 +25,10 @@
 
 رقم الإصدار المعروض للمستخدم: **v1**.
 
-## سياسة الخصوصية
+## الخصوصية وحذف الحساب
 
-[اقرأ سياسة الخصوصية](https://anesadn.github.io/rafiq-site/#privacy-policy)
+- [سياسة الخصوصية](https://rafiq-al-muslim-dz.pages.dev/privacy.html)
+- [طلب حذف الحساب والبيانات](https://rafiq-al-muslim-dz.pages.dev/delete-account.html)
 
 ---
 
