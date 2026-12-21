@@ -51,6 +51,12 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Project: $PROJECT_DIR"
 
+      - name: Apply reviewed Build 113 account deletion patch
+        run: |
+          set -e
+          python3 apply-build113-patch.py "$PROJECT_DIR"
+          grep -q '"androidVersionCode": 113' "$PROJECT_DIR/package.json"
+
       - name: Configure Capacitor package ID
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
