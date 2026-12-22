@@ -71,7 +71,7 @@ jobs:
               f=root/rel
               s=f.read_text(encoding="utf-8")
               s=s.replace("androidVersionCode !== 113","androidVersionCode !== 114").replace("androidVersionCode!==113","androidVersionCode!==114")
-              s=s.replace("versionCode 113","versionCode 114").replace("v1 / 113","v1 / 114")
+              s=s.replace("versionCode 113","versionCode 114").replace("v1 / 113","v1 / 114").replace("'`113`'","'`114`'").replace("'`112`'","'`114`'")
               s=s.replace("v1 / Android versionCode 113","v1 / Android versionCode 114")
               f.write_text(s,encoding="utf-8")
           for rel in ["scripts/test-app-experience.js","www/v8.js"]:
@@ -130,13 +130,13 @@ jobs:
               raise SystemExit("Android app manifest not found")
           content = manifest.read_text(encoding="utf-8")
           content = re.sub(
-              r'(?m)^\\s*<uses-permission\\b(?=[^>]*android:name="android\\.permission\\.USE_EXACT_ALARM")[^>]*/>\\s*',
+              r'(?m)^\s*<uses-permission\b(?=[^>]*android:name="android\.permission\.USE_EXACT_ALARM")[^>]*/>\s*',
               '',
               content
           )
           if "xmlns:tools=" not in content:
               content = content.replace("<manifest", '<manifest xmlns:tools="http://schemas.android.com/tools"', 1)
-          rule = '    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />\\n'
+          rule = '    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />\n'
           if rule.strip() not in content:
               content = content.replace("<application", rule + "    <application", 1)
           manifest.write_text(content, encoding="utf-8")
