@@ -56,7 +56,30 @@ jobs:
         run: |
           set -e
           python3 apply-build113-patch.py "$PROJECT_DIR"
-          grep -q '"androidVersionCode": 113' "$PROJECT_DIR/package.json"
+          python3 - <<'PY'
+from pathlib import Path
+import json
+root=Path(".")
+p=root/"package.json"
+data=json.loads(p.read_text(encoding="utf-8"))
+if data.get("release",{}).get("androidVersionCode") != 113:
+    raise SystemExit("Expected patched Build 113 source before bumping")
+data["release"]["androidVersionCode"]=114
+p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+for rel in ["scripts/test-release-integrity.js","scripts/test-native-media-contract.js","scripts/test-app-experience.js","scripts/test-daily-rewards.js","scripts/verify-project.js"]:
+    f=root/rel
+    s=f.read_text(encoding="utf-8")
+    s=s.replace("androidVersionCode !== 113","androidVersionCode !== 114").replace("androidVersionCode!==113","androidVersionCode!==114")
+    s=s.replace("versionCode 113","versionCode 114").replace("v1 / 113","v1 / 114")
+    s=s.replace("v1 / Android versionCode 113","v1 / Android versionCode 114")
+    f.write_text(s,encoding="utf-8")
+for rel in ["scripts/test-app-experience.js","www/v8.js"]:
+    f=root/rel
+    s=f.read_text(encoding="utf-8").replace('NEWS_VERSION="v1-build113"','NEWS_VERSION="v1-build114"')
+    f.write_text(s,encoding="utf-8")
+print("Source version updated to 114")
+PY
+
 
       - name: Configure Capacitor package ID
         working-directory: ${{ env.PROJECT_DIR }}
@@ -94,6 +117,32 @@ jobs:
             node scripts/patch-android.js
           fi
           npx cap sync android
+
+      - name: Remove restricted USE_EXACT_ALARM permission
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if not manifest.exists():
+              raise SystemExit("Android app manifest not found")
+          content = manifest.read_text(encoding="utf-8")
+          content = re.sub(
+              r'^[ \\t]*<uses-permission(?:-sdk-23)?[^>]*android:name=["\\\']android\\.permission\\.USE_EXACT_ALARM["\\\'][^>]*/>\\s*',
+              '',
+              content,
+              flags=re.MULTILINE
+          )
+          if "xmlns:tools=" not in content:
+              content = re.sub(r"<manifest\\b", '<manifest xmlns:tools="http://schemas.android.com/tools"', content, count=1)
+          rule = '<uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />\\n'
+          if 'tools:node="remove"' not in content or "android.permission.USE_EXACT_ALARM" not in content:
+              content = re.sub(r"(<application\\b)", rule + r"\\1", content, count=1)
+          manifest.write_text(content, encoding="utf-8")
+          print("Manifest merger rule added.")
+          PY
 
       - name: Fix MainActivity lifecycle visibility
         working-directory: ${{ env.PROJECT_DIR }}
@@ -226,6 +275,18 @@ jobs:
 
           gradle_retry clean
           gradle_retry bundleRelease -I "$RUNNER_TEMP/release-signing.init.gradle" --stacktrace
+
+          MERGED_MANIFEST=$(find app/build/intermediates -type f -name AndroidManifest.xml | grep -E '/merged_manifest(s)?/release/' | head -1 || true)
+          if [ -z "$MERGED_MANIFEST" ]; then
+            echo "ERROR: Release merged manifest not found."
+            find app/build/intermediates -type f -name AndroidManifest.xml | head -30
+            exit 1
+          fi
+          if grep -q 'android.permission.USE_EXACT_ALARM' "$MERGED_MANIFEST"; then
+            echo "ERROR: USE_EXACT_ALARM remains in the Release manifest."
+            exit 1
+          fi
+          echo "Verified: USE_EXACT_ALARM is absent from the Release manifest."
 
           AAB="app/build/outputs/bundle/release/app-release.aab"
           if [ ! -f "$AAB" ]; then
