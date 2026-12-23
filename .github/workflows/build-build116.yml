@@ -106,10 +106,10 @@ jobs:
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text(encoding="utf-8")
-          content = re.sub(r'(?m)^\\s*<uses-permission\\b(?=[^>]*android:name="android\\.permission\\.USE_EXACT_ALARM")[^>]*/>\\s*', '', content)
+          content = re.sub(r'(?m)^\s*<uses-permission\b(?=[^>]*android:name="android\.permission\.USE_EXACT_ALARM")[^>]*/>\s*', '', content)
           if "xmlns:tools=" not in content:
               content = content.replace("<manifest", '<manifest xmlns:tools="http://schemas.android.com/tools"', 1)
-          rule = '    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />\\n'
+          rule = '    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />\n'
           if rule.strip() not in content:
               content = content.replace("<application", rule + "    <application", 1)
           admob = '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6630383601701998~1024264367"/>\\n'
@@ -124,7 +124,7 @@ jobs:
                   source = file.read_text(encoding="utf-8")
                   if "onDestroy" in source:
                       found = True
-                      updated = re.sub(r'\\bprotected(\\s+void\\s+onDestroy\\s*\\()', r'public\\1', source)
+                      updated = re.sub(r'\bprotected(\s+void\s+onDestroy\s*\()', r'public\1', source)
                       if updated == source and not re.search(r'\\bpublic\\s+void\\s+onDestroy\\s*\\(', source):
                           raise SystemExit(f"Unexpected lifecycle declaration: {file}")
                       file.write_text(updated, encoding="utf-8")
