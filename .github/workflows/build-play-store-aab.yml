@@ -116,6 +116,7 @@ jobs:
           zip -qr "$GITHUB_WORKSPACE/app2_build115_google_adhan_fixed.zip" . -x "node_modules/*" "android/*" "*/.gradle/*"
 
       - name: Commit Build 115 source ZIP to review branch
+        continue-on-error: true
         run: |
           set -e
           test -s app2_build115_google_adhan_fixed.zip
