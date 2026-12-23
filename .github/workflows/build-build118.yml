@@ -55,7 +55,7 @@ jobs:
           d=json.loads(p.read_text(encoding="utf-8"))
           d.setdefault("release", {})["androidVersionCode"]=116
           d["release"]["androidVersionName"]="v1"
-          p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+          p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           PY
           npm run verify
 
