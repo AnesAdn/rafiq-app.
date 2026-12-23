@@ -1,0 +1,64 @@
+name: Diagnose Build 117 safe-area layout
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - review/build116-playconsole-fixes
+    paths:
+      - .github/workflows/diagnose-safe-area.yml
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-safe-area:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract stable Build 117 source and inspect layout
+        run: |
+          set -euo pipefail
+          unzip -t app2_build117_startup_adhan_stop.zip >/dev/null
+          mkdir -p inspect117
+          unzip -q app2_build117_startup_adhan_stop.zip -d inspect117
+          PROJECT_DIR=$(dirname "$(find inspect117 -type f -name package.json -not -path '*/node_modules/*' -print -quit)")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "=== PACKAGE / CAPACITOR ==="
+          cat "$PROJECT_DIR/package.json"
+          echo
+          cat "$PROJECT_DIR/capacitor.config.json"
+          echo
+          python3 - "$PROJECT_DIR" <<'PY'
+          import re,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          print("\n=== HTML VIEWPORT / ROOT STRUCTURE ===")
+          html=root/"www/index.html"
+          s=html.read_text(encoding="utf-8")
+          for pat in [r'<meta[^>]+name=["\\']viewport["\\'][^>]*>',r'<body[^>]*>',r'<div[^>]+id=["\\'][^"\\']+["\\'][^>]*>']:
+              for m in list(re.finditer(pat,s,re.I))[:12]:
+                  print(m.group(0)[:500])
+          print("\n=== HTML SAFE AREA / ROOT POSITION DECLARATIONS ===")
+          for m in re.finditer(r'.{0,180}(?:safe-area|viewport-fit|padding-top|padding-bottom|position\\s*:\\s*fixed|inset\\s*:\\s*0|top\\s*:\\s*0).{0,220}',s,re.I|re.S):
+              print(re.sub(r"\\s+"," ",m.group(0))[:500])
+          print("\n=== CSS FILES WITH SAFE-AREA / FIXED ROOT RULES ===")
+          count=0
+          for p in (root/"www").rglob("*.css"):
+              t=p.read_text(encoding="utf-8",errors="ignore")
+              hits=[line.strip() for line in t.splitlines() if re.search(r"safe-area|#app|html\\s*\\{|body\\s*\\{|position\\s*:\\s*fixed|padding-top|inset\\s*:",line,re.I)]
+              if hits:
+                  print("--",p.relative_to(root))
+                  for line in hits[:100]: print(line[:500])
+                  count+=1
+                  if count>=12: break
+          print("\n=== ANDROID PATCH SCRIPT REFERENCES ===")
+          for name in ["scripts/patch-android.js","scripts/verify-native-android.js"]:
+              p=root/name
+              if p.exists():
+                  print("--",name)
+                  lines=p.read_text(encoding="utf-8",errors="ignore").splitlines()
+                  for i,line in enumerate(lines):
+                      if re.search(r"EdgeToEdge|SystemBars|WindowCompat|setDecorFitsSystemWindows|onCreate|WebView|inset",line,re.I):
+                          print(f"{i+1}: {line[:500]}")
+          PY
