@@ -7,6 +7,7 @@ on:
       - review/build116-playconsole-fixes
     paths:
       - .github/workflows/build-build116.yml
+      - .ci/apply-build116-patch.py.gz.b64
 
 permissions:
   contents: write
