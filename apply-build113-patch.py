@@ -125,9 +125,9 @@ replace_once("www/index.html",
  if(!/^[01]{5}$/.test(S.ap||"")){S.ap="11111";st.set("s",S)}''')
 
 replace_once("www/index.html",
-''' var sn=$("ssn"),adn=$("adnote"),adt=$("adtest");
+''' var sn=$$("ssn"),adn=$$("adnote"),adt=$$("adtest");
  if(sn){sn.value=ADOK?S.sn:"0";sn.onchange=function(){if(sn.value!=="0"&&!ADOK){sn.value="0";return}S.sn=sn.value;st.set("s",S)}}''',
-''' var sn=$("ssn"),adn=$("adnote"),adt=$("adtest"),adOn=$("sadon"),adPrayerBox=$("adprayer-controls");
+''' var sn=$$("ssn"),adn=$$("adnote"),adt=$$("adtest"),adOn=$("sadon"),adPrayerBox=$("adprayer-controls");
  var AD_PRAYERS=["الفجر","الظهر","العصر","المغرب","العشاء"];
  function adPrayerEnabled(name){var i=AD_PRAYERS.indexOf(name);return S.ad==="1"&&i>=0&&(S.ap||"11111").charAt(i)==="1"}
  if(sn){sn.value=ADOK?S.sn:"0";sn.onchange=function(){if(sn.value!=="0"&&!ADOK){sn.value="0";return}S.sn=sn.value;st.set("s",S)}}
@@ -138,8 +138,8 @@ replace_once("www/index.html",
  }''')
 
 replace_once("www/index.html",
-''' var at2=$("adtest2");if(at2)at2.onclick=function(){if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){alert("متاح في تطبيق الأندرويد فقط");return}pushNative([["الفجر",Date.now()+10000]]);at2.textContent="⏳ أغلق الشاشة وانتظر…";setTimeout(function(){at2.textContent="🔔 جرّب بعد 10 ثوانٍ"},12000)};''',
-''' var at2=$("adtest2");if(at2)at2.onclick=function(){if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){alert("متاح في تطبيق الأندرويد فقط");return}if(!adPrayerEnabled("الفجر")){at2.textContent="فعّل أذان الفجر أولًا";setTimeout(function(){at2.textContent="🔔 جرّب بعد 10 ثوانٍ"},2200);return}pushNative([["الفجر",Date.now()+10000]]);at2.textContent="⏳ أغلق الشاشة وانتظر…";setTimeout(function(){at2.textContent="🔔 جرّب بعد 10 ثوانٍ"},12000)};''')
+''' var at2=$$("adtest2");if(at2)at2.onclick=function(){if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){alert("متاح في تطبيق الأندرويد فقط");return}pushNative([["الفجر",Date.now()+10000]]);at2.textContent="⏳ أغلق الشاشة وانتظر…";setTimeout(function(){at2.textContent="🔔 جرّب بعد 10 ثوانٍ"},12000)};''',
+''' var at2=$$("adtest2");if(at2)at2.onclick=function(){if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){alert("متاح في تطبيق الأندرويد فقط");return}if(!adPrayerEnabled("الفجر")){at2.textContent="فعّل أذان الفجر أولًا";setTimeout(function(){at2.textContent="🔔 جرّب بعد 10 ثوانٍ"},2200);return}pushNative([["الفجر",Date.now()+10000]]);at2.textContent="⏳ أغلق الشاشة وانتظر…";setTimeout(function(){at2.textContent="🔔 جرّب بعد 10 ثوانٍ"},12000)};''')
 
 replace_once("www/index.html",
 ''' function sig(){return JSON.stringify([pos.lat.toFixed(2),pos.lng.toFixed(2),S.m,S.asr,S.al,S.bf,S.dk,S.sn,ADOK,new Date().toDateString(),localStorage.getItem("v15_adj")])}''',
