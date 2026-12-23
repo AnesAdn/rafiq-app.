@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - play-store-aab
+      - build-115-google-auth-hardening
     paths:
       - .github/workflows/build-play-store-aab.yml
       - app2.zip
@@ -65,26 +66,40 @@ jobs:
           data=json.loads(p.read_text(encoding="utf-8"))
           if data.get("release",{}).get("androidVersionCode") != 113:
               raise SystemExit("Expected patched Build 113 source before bumping")
-          data["release"]["androidVersionCode"]=114
+          data["release"]["androidVersionCode"]=115
           p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           for rel in ["scripts/test-release-integrity.js","scripts/test-native-media-contract.js","scripts/test-app-experience.js","scripts/test-daily-rewards.js","scripts/verify-project.js"]:
               f=root/rel
               s=f.read_text(encoding="utf-8")
-              s=s.replace("androidVersionCode !== 113","androidVersionCode !== 114").replace("androidVersionCode!==113","androidVersionCode!==114")
-              s=s.replace("versionCode 113","versionCode 114").replace("v1 / 113","v1 / 114").replace("'`113`'","'`114`'").replace("'`112`'","'`114`'")
-              s=s.replace("v1 / Android versionCode 113","v1 / Android versionCode 114")
+              s=s.replace("androidVersionCode !== 113","androidVersionCode !== 115").replace("androidVersionCode!==113","androidVersionCode!==115")
+              s=s.replace("versionCode 113","versionCode 115").replace("v1 / 113","v1 / 115").replace("'`113`'","'`115`'").replace("'`115`'","'`114`'")
+              s=s.replace("v1 / Android versionCode 113","v1 / Android versionCode 115")
               f.write_text(s,encoding="utf-8")
           for rel in ["scripts/test-app-experience.js","www/v8.js"]:
               f=root/rel
-              s=f.read_text(encoding="utf-8").replace('NEWS_VERSION="v1-build113"','NEWS_VERSION="v1-build114"')
+              s=f.read_text(encoding="utf-8").replace('NEWS_VERSION="v1-build113"','NEWS_VERSION="v1-build115"')
               f.write_text(s,encoding="utf-8")
           readme=root/"README.md"
           if readme.exists():
               text=readme.read_text(encoding="utf-8")
-              text=text.replace("112","114").replace("113","114")
+              text=text.replace("112","115").replace("113","115").replace("114","115")
               readme.write_text(text,encoding="utf-8")
           print("Source version and README metadata updated to 114")
           PY
+
+      - name: Export Build 115 source snapshot for review
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          zip -qr "$GITHUB_WORKSPACE/build115-source-snapshot.zip" . -x "node_modules/*" "android/.gradle/*" "android/build/*" "android/app/build/*" "*/.git/*"
+
+      - name: Upload Build 115 source snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-build115-source-review
+          path: build115-source-snapshot.zip
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Configure Capacitor package ID
         working-directory: ${{ env.PROJECT_DIR }}
