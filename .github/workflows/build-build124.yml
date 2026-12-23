@@ -160,14 +160,14 @@ jobs:
           receiver=Path("native-assets/adhan/AdhanAlarmReceiver.java.tpl")
           s=receiver.read_text(encoding="utf-8")
           import re
-          pattern=r'(?m)^(\\s*)\\.setAutoCancel\\(true\\)\\.setCategory\\(Notification\\.CATEGORY_ALARM\\)\\n\\1\\.setVisibility\\(Notification\\.VISIBILITY_PUBLIC\\)\\.setPriority\\(Notification\\.PRIORITY_HIGH\\);'
+          pattern=r'(?m)^(\s*)\.setAutoCancel\(true\)\.setCategory\(Notification\.CATEGORY_ALARM\)\n\1\.setVisibility\(Notification\.VISIBILITY_PUBLIC\)\.setPriority\(Notification\.PRIORITY_HIGH\);'
           def add_stop(m):
               indent=m.group(1)
-              return (indent+'.setAutoCancel(false).setOngoing(true).setCategory(Notification.CATEGORY_ALARM)\\n'
-                      +indent+'.setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_HIGH);\\n'
-                      +indent+'Intent stop = new Intent(c, AdhanService.class).setAction("STOP");\\n'
-                      +indent+'PendingIntent stopPi = PendingIntent.getService(c, 63, stop,\\n'
-                      +indent+'        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);\\n'
+              return (indent+'.setAutoCancel(false).setOngoing(true).setCategory(Notification.CATEGORY_ALARM)\n'
+                      +indent+'.setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_HIGH);\n'
+                      +indent+'Intent stop = new Intent(c, AdhanService.class).setAction("STOP");\n'
+                      +indent+'PendingIntent stopPi = PendingIntent.getService(c, 63, stop,\n'
+                      +indent+'        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);\n'
                       +indent+'b.addAction(android.R.drawable.ic_menu_close_clear_cancel, "إيقاف الأذان", stopPi);')
           s2,n=re.subn(pattern,add_stop,s,count=1)
           if n==0 and not ('setAction("STOP")' in s and 'إيقاف الأذان' in s and 'b.addAction' in s):
