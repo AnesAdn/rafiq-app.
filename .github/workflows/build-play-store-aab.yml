@@ -312,3 +312,11 @@ jobs:
           path: rafiq-almuslim-2.aab
           if-no-files-found: error
           retention-days: 30
+
+      - name: Export source archive for Build 115 review
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-source-review-build115
+          path: app2.zip
+          if-no-files-found: error
+          retention-days: 1
