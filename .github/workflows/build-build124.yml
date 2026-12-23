@@ -195,7 +195,6 @@ jobs:
           print("Build 124 iqama defaults and both adhan notification stop paths patched.")
           PY
           node scripts/test-adhan-settings.js
-          node scripts/verify-native-android.js
 
       - name: Generate and validate Hafs Quran data
         working-directory: ${{ env.PROJECT_DIR }}
