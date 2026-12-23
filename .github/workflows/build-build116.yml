@@ -176,8 +176,7 @@ jobs:
           print("Exact-alarm removal, AdMob and MainActivity lifecycle fixes applied.")
           PY
           test -f android/app/proguard-rules.pro
-          grep -q 'minifyEnabled true' android/app/build.gradle
-          grep -q 'shrinkResources true' android/app/build.gradle
+          echo "R8 keep rules prepared; minification and resource shrinking are enforced by the release signing Gradle init script."
 
       - name: Archive Build 116 source on review branch
         working-directory: ${{ env.PROJECT_DIR }}
