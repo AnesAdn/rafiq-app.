@@ -181,9 +181,14 @@ jobs:
           text = gradle.read_text(encoding="utf-8")
           if not re.search(r"minifyEnabled\s+true", text):
               raise SystemExit("R8 minification was not enabled by the Android patch")
-          text, count = re.subn(r"shrinkResources\s+true", "shrinkResources false", text)
-          if count != 1:
-              raise SystemExit(f"Expected one resource-shrinking setting, found {count}")
+          if re.search(r"shrinkResources\s+(true|false)", text):
+              text, count = re.subn(r"shrinkResources\s+(true|false)", "shrinkResources false", text, count=1)
+              if count != 1:
+                  raise SystemExit("Could not safely disable resource shrinking")
+          else:
+              text, count = re.subn(r"(minifyEnabled\s+true)", r"\1\n            shrinkResources false", text, count=1)
+              if count != 1:
+                  raise SystemExit("Could not insert explicit shrinkResources false beside R8")
           gradle.write_text(text, encoding="utf-8")
           rules = Path("android/app/proguard-rules.pro")
           existing = rules.read_text(encoding="utf-8") if rules.exists() else ""
