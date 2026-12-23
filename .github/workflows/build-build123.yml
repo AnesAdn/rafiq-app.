@@ -46,20 +46,20 @@ jobs:
           set -euo pipefail
           cd "$PROJECT_DIR"
           npm install --no-audit --no-fund
-          # Restore the test baseline from stable Build 117.
           python3 - <<'PY'
           import json
           from pathlib import Path
+
           p=Path("package.json")
-          d=json.loads(p.read_text(encoding="utf-8"))
-          d.setdefault("release", {})["androidVersionCode"]=116
-          d["release"]["androidVersionName"]="v1"
-          p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+          pkg=json.loads(p.read_text(encoding="utf-8"))
+          pkg.setdefault("release", {})["androidVersionCode"]=116
+          pkg["release"]["androidVersionName"]="v1"
+          p.write_text(json.dumps(pkg,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
           html_path=Path("www/index.html")
           html=html_path.read_text(encoding="utf-8")
-          old='<main>\\n<h1>رفيق المسلم ☪</h1>\\n<p id="hd" class="mut" style="text-align:center;margin:-6px 0 10px"></p>\\n\\n<section class="view on" id="v-times">'
-          new='<main>\\n<section class="view on" id="v-times">\\n  <div id="times-home-header">\\n   <h1>رفيق المسلم ☪</h1>\\n   <p id="hd" class="mut" style="text-align:center;margin:-6px 0 10px"></p>\\n  </div>'
+          old='<main>\n<h1>رفيق المسلم ☪</h1>\n<p id="hd" class="mut" style="text-align:center;margin:-6px 0 10px"></p>\n\n<section class="view on" id="v-times">'
+          new='<main>\n<section class="view on" id="v-times">\n  <div id="times-home-header">\n   <h1>رفيق المسلم ☪</h1>\n   <p id="hd" class="mut" style="text-align:center;margin:-6px 0 10px"></p>\n  </div>'
           if old not in html:
               raise SystemExit("Global app title/date block was not found in stable Build 117")
           html=html.replace(old,new,1)
@@ -68,13 +68,13 @@ jobs:
           quick_path=Path("www/v8.js")
           quick=quick_path.read_text(encoding="utf-8")
           old_quick='  tv.insertBefore(q,tv.firstChild);'
-          new_quick='  var homeHead=$("times-home-header");if(homeHead)homeHead.insertAdjacentElement("afterend",q);else tv.insertBefore(q,tv.firstChild);'
+          new_quick='  var homeHead=document.getElementById("times-home-header");if(homeHead)homeHead.insertAdjacentElement("afterend",q);else tv.insertBefore(q,tv.firstChild);'
           if old_quick not in quick:
               raise SystemExit("Quick-access insertion point was not found")
           quick_path.write_text(quick.replace(old_quick,new_quick,1),encoding="utf-8")
 
           test=Path("scripts/test-home-header-scope.js")
-          test.write_text(''''use strict';
+          test.write_text("""'use strict';
           const fs=require('fs'),path=require('path'),root=path.resolve(__dirname,'..');
           const read=p=>fs.readFileSync(path.join(root,p),'utf8');
           const fail=m=>{throw new Error('Home header scope: '+m)};
@@ -86,19 +86,17 @@ jobs:
           if(!times.includes('<h1>رفيق المسلم ☪</h1>')||!times.includes('id="hd"'))fail('title and Hijri date must remain in prayer-times view');
           if(outside.includes('<h1>رفيق المسلم ☪</h1>')||outside.includes('id="hd"'))fail('title/date must not be globally visible');
           if((html.match(/id="times-home-header"/g)||[]).length!==1)fail('header wrapper must be unique');
-          const v5=read('www/v5.js');
-          if(!v5.includes('hd.insertAdjacentElement("afterend",b)'))fail('location selector must stay attached to date inside times header');
+          if(!read('www/v5.js').includes('hd.insertAdjacentElement("afterend",b)'))fail('location selector must stay attached to date inside times header');
           if(!read('www/v8.js').includes('homeHead.insertAdjacentElement("afterend",q)'))fail('quick-access tiles must stay below header');
           console.log('Home header scope OK: title, date and location selector are limited to the prayer-times tab.');
-          ''',encoding="utf-8")
+          """,encoding="utf-8")
 
-          pkg=json.loads(p.read_text(encoding="utf-8"))
           verify=pkg["scripts"]["verify"]
           needle="node scripts/test-app-experience.js"
           if "test-home-header-scope.js" not in verify:
               verify=verify.replace(needle,"node scripts/test-home-header-scope.js && "+needle,1)
           pkg["scripts"]["verify"]=verify
-          p.write_text(json.dumps(pkg,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+          p.write_text(json.dumps(pkg,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print("Home title/date/location visibility patch and regression guard applied.")
           PY
           npm run verify
