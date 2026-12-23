@@ -36,7 +36,7 @@ jobs:
           print("\n=== HTML VIEWPORT / ROOT STRUCTURE ===")
           html=root/"www/index.html"
           s=html.read_text(encoding="utf-8")
-          for pat in [r'<meta[^>]+name=["\\']viewport["\\'][^>]*>',r'<body[^>]*>',r'<div[^>]+id=["\\'][^"\\']+["\\'][^>]*>']:
+          for pat in [r"<meta[^>]+name=[\"']viewport[\"'][^>]*>",r'<body[^>]*>',r"<div[^>]+id=[\"'][^\"']+[\"'][^>]*>"]:
               for m in list(re.finditer(pat,s,re.I))[:12]:
                   print(m.group(0)[:500])
           print("\n=== HTML SAFE AREA / ROOT POSITION DECLARATIONS ===")
