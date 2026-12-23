@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 jobs:
-  build-118:
+  build-119:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -111,47 +111,8 @@ jobs:
           npx cap add android
           npx cap sync android
           node scripts/patch-android.js
-          python3 - <<'PY'
-          import json, re
-          from pathlib import Path
-          pkg = json.loads(Path("capacitor.config.json").read_text(encoding="utf-8"))["appId"]
-          gradle = Path("android/app/build.gradle")
-          text = gradle.read_text(encoding="utf-8")
-          text, count = re.subn(r"minifyEnabled\s+(true|false)", "minifyEnabled false", text, count=1)
-          if count != 1:
-              raise SystemExit("Could not disable R8 minification")
-          if re.search(r"shrinkResources\s+(true|false)", text):
-              text, count = re.subn(r"shrinkResources\s+(true|false)", "shrinkResources false", text, count=1)
-          else:
-              text, count = re.subn(r"(minifyEnabled\s+false)", r"\1\n            shrinkResources false", text, count=1)
-          if count != 1:
-              raise SystemExit("Could not disable resource shrinking")
-          gradle.write_text(text, encoding="utf-8")
-          rules = Path("android/app/proguard-rules.pro")
-          existing = rules.read_text(encoding="utf-8") if rules.exists() else ""
-          additions = [
-              "",
-              "# Build 119 conservative R8 protection rules. R8 stays enabled; resource shrinking is disabled.",
-              "-keepattributes *Annotation*,AnnotationDefault,Signature,InnerClasses,EnclosingMethod",
-              "-keep class " + pkg + ".** { *; }",
-              "-keep class com.getcapacitor.** { *; }",
-              "-keep class * extends com.getcapacitor.Plugin { *; }",
-              "-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }",
-              "-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }",
-              "-keep class ee.forgr.capacitor.social.login.** { *; }",
-              "-keep class androidx.media3.** { *; }",
-              "-keep class com.google.firebase.** { *; }",
-              "-keep class com.google.android.gms.auth.api.identity.** { *; }",
-              "-keep class com.google.android.libraries.identity.googleid.** { *; }",
-              "-keep class com.google.android.gms.common.api.ApiException { *; }",
-              "-keep class com.google.android.gms.common.GoogleApiAvailability { *; }"
-          ]
-          for line in additions:
-              if line and line not in existing:
-                  existing += line + "\n"
-          rules.write_text(existing.rstrip() + "\n", encoding="utf-8")
-          print("R8 enabled; resource shrinking disabled; conservative Capacitor/Firebase/Media3/Google/adhan keep rules added.")
-          PY
+          # Keep the generated Gradle template unchanged. The signing init script below
+          # explicitly disables minification and resource shrinking for the release build.
           node scripts/verify-native-android.js
           python3 - <<'PY'
           from pathlib import Path
@@ -186,7 +147,7 @@ jobs:
           print("Exact-alarm removal, AdMob and MainActivity lifecycle fixes applied.")
           PY
           test -f android/app/proguard-rules.pro
-          echo "Build 119 configuration: R8 enabled, resource shrinking disabled."
+          echo "Build 119 configuration: R8 and resource shrinking disabled by the Gradle release init script."
 
       - name: Archive Build 119 source on review branch
         working-directory: ${{ env.PROJECT_DIR }}
@@ -202,7 +163,7 @@ jobs:
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
-      - name: Build signed AAB, APK and R8 mapping
+      - name: Build signed AAB and APK
         working-directory: ${{ env.PROJECT_DIR }}/android
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -246,8 +207,6 @@ jobs:
           AAB=app/build/outputs/bundle/release/app-release.aab
           APK=app/build/outputs/apk/release/app-release.apk
           test -s "$AAB" && test -s "$APK"
-          grep -q 'minifyEnabled false' app/build.gradle
-          grep -q 'shrinkResources false' app/build.gradle
 
           MERGED_MANIFEST=$(find app/build/intermediates -type f -name AndroidManifest.xml | grep -E '/merged_manifest(s)?/release/' | head -1 || true)
           test -n "$MERGED_MANIFEST"
