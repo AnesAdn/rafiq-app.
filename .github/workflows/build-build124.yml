@@ -142,7 +142,7 @@ jobs:
           PY
 
       - name: Apply Build 124 adhan notification and iqama defaults
-        working-directory: \${{ env.PROJECT_DIR }}
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
