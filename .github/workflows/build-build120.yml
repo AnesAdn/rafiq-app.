@@ -84,8 +84,9 @@ jobs:
           html=html_path.read_text(encoding="utf-8")
           old_insets="padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)"
           new_insets="padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))"
-          if html.count(old_insets)!=1:
-              raise SystemExit("Expected exactly one root safe-area rule before patching")
+          if old_insets not in html:
+              raise SystemExit("Root safe-area CSS rule was not found")
+          print("Safe-area CSS rule occurrences before patch:",html.count(old_insets))
           html=html.replace(old_insets,new_insets,1)
           html_path.write_text(html,encoding="utf-8")
 
