@@ -68,7 +68,7 @@ jobs:
           from pathlib import Path
           p=Path("package.json")
           d=json.loads(p.read_text(encoding="utf-8"))
-          d.setdefault("release", {})["androidVersionCode"]=121
+          d.setdefault("release", {})["androidVersionCode"]=122
           d["release"]["androidVersionName"]="v1"
           p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           config_path=Path("capacitor.config.json")
