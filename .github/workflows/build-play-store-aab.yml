@@ -350,7 +350,7 @@ jobs:
             exit 1
           fi
           "$APKSIGNER" verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/apk-certificate.txt"
-          APK_SHA1=$(awk -F': ' '/Signer #1 certificate SHA-1 digest:/ {gsub(/[:[:space:]]/, "", $2); print toupper($2); exit}' "$RUNNER_TEMP/apk-certificate.txt")
+          APK_SHA1=$(sed -nE 's/.*certificate SHA-1 digest: ([[:xdigit:]]+).*/\1/p' "$RUNNER_TEMP/apk-certificate.txt" | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
           if [ "$APK_SHA1" != "$EXPECTED_SHA1" ]; then
             echo "::error::APK signer does not match Firebase upload-key OAuth fingerprint: $APK_SHA1"
             exit 1
