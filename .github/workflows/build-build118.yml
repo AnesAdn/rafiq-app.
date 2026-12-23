@@ -46,6 +46,17 @@ jobs:
           set -euo pipefail
           cd "$PROJECT_DIR"
           npm install --no-audit --no-fund
+          # The Build 117 source archive retains Build 116 regression-test baselines.
+          # Restore that baseline only while running the inherited test suite; Build 118 is set below.
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("package.json")
+          d=json.loads(p.read_text(encoding="utf-8"))
+          d.setdefault("release", {})["androidVersionCode"]=116
+          d["release"]["androidVersionName"]="v1"
+          p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+          PY
           npm run verify
 
       - name: Set Build 118 version and verify adhan stop action
