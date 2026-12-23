@@ -74,7 +74,65 @@ jobs:
       # The app's Hadith reader downloads and caches editions at runtime; source fixture tests validate its parser.
       - name: Prepare social-login Android dependency and R8 rules
         working-directory: ${{ env.PROJECT_DIR }}
-        run: node scripts/prepare-build116-native.js
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("capacitor.config.json")
+          c=json.loads(p.read_text(encoding="utf-8"))
+          providers=c.setdefault("plugins",{}).setdefault("SocialLogin",{}).setdefault("providers",{})
+          providers["apple"]=False
+          p.write_text(json.dumps(c,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+          PY
+          cat > scripts/prepare-build116-native.js <<'NODE'
+          'use strict';
+          const fs=require('fs');
+          const path=require('path');
+          const root=path.resolve(__dirname,'..');
+          const plugin=path.join(root,'node_modules/@capgo/capacitor-social-login');
+          const gradlePath=path.join(plugin,'android/build.gradle');
+          const rulesPath=path.join(plugin,'android/consumer-proguard-rules.pro');
+          const javaPath=path.join(plugin,'android/src/main/java/ee/forgr/capacitor/social/login/SocialLoginPlugin.java');
+          for (const p of [gradlePath,rulesPath,javaPath]) if(!fs.existsSync(p)) throw new Error('Build116 missing '+p);
+          let gradle=fs.readFileSync(gradlePath,'utf8');
+          const dep=/^([ \\t]*)implementation\\((['"])com\\.google\\.androidbrowserhelper:androidbrowserhelper:2\\.5\\.0\\2\\)([ \\t]*\\{[^}]*\\})/gm;
+          if((gradle.match(dep)||[]).length!==1) throw new Error('Expected exactly one packaged Android Browser Helper implementation dependency');
+          gradle=gradle.replace(dep,'$1compileOnly($2com.google.androidbrowserhelper:androidbrowserhelper:2.5.0$2)$3');
+          if(/^\\s*implementation\\(['"]com\\.google\\.androidbrowserhelper:androidbrowserhelper/m.test(gradle)) throw new Error('Android Browser Helper remains packaged');
+          fs.writeFileSync(gradlePath,gradle);
+          let java=fs.readFileSync(javaPath,'utf8');
+          const init=/\\n        JSObject apple = call\\.getObject\\("apple"\\);[\\s\\S]*?\\n        JSObject google = call\\.getObject\\("google"\\);/;
+          if((java.match(init)||[]).length!==1) throw new Error('Apple init block not found exactly once');
+          java=java.replace(init,'\\n        JSObject google = call.getObject("google");');
+          const handler=/    public void handleAppleLoginIntent\\(Intent intent\\) \\{[\\s\\S]*?\\n    \\}\\n/;
+          if((java.match(handler)||[]).length!==1) throw new Error('Apple intent handler not found exactly once');
+          java=java.replace(handler,'    public void handleAppleLoginIntent(Intent intent) {\\n        Log.d(SocialLoginPlugin.LOG_TAG, "Apple sign-in is disabled in this Android build.");\\n    }\\n');
+          const resume=/\\n        SocialProvider appleProvider = socialProviderHashMap\\.get\\("apple"\\);\\n        if \\(appleProvider instanceof AppleProvider\\) \\{\\n            \\(\\(AppleProvider\\) appleProvider\\)\\.handleUserReturnedWithoutCallback\\(\\);\\n        \\}\\n/;
+          if((java.match(resume)||[]).length!==1) throw new Error('Apple resume callback not found exactly once');
+          java=java.replace(resume,'\\n');
+          if(java.includes('AppleProvider')) throw new Error('Runtime SocialLoginPlugin still references AppleProvider');
+          fs.writeFileSync(javaPath,java);
+          const rules=[
+            '# Build 116 targeted R8 rules; Apple/Trusted Web Activity provider is intentionally unused.',
+            '-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod',
+            '-keep class ee.forgr.capacitor.social.login.SocialLoginPlugin { *; }',
+            '-keep class ee.forgr.capacitor.social.login.SocialLoginPlugin$* { *; }',
+            '-keep class ee.forgr.capacitor.social.login.GoogleProvider { *; }',
+            '-keep class ee.forgr.capacitor.social.login.GoogleProvider$* { *; }',
+            '-keep class ee.forgr.capacitor.social.login.helpers.DependencyAvailabilityChecker { *; }',
+            '-keep class com.google.android.gms.auth.api.identity.AuthorizationRequest { *; }',
+            '-keep class com.google.android.gms.auth.api.identity.AuthorizationResult { *; }',
+            '-keep class com.google.android.gms.auth.api.identity.Identity { *; }',
+            '-keep class com.google.android.gms.common.api.ApiException { *; }',
+            '-keep class com.google.android.libraries.identity.googleid.GetGoogleIdOption { *; }',
+            '-keep class com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption { *; }',
+            '-keep class com.google.android.libraries.identity.googleid.GoogleIdTokenCredential { *; }'
+          ].join('\\n')+'\\n';
+          fs.writeFileSync(rulesPath,rules);
+          console.log('Build 116: Apple provider disabled, Browser Helper compileOnly, Google Sign-In preserved, targeted R8 rules installed.');
+          NODE
+          node scripts/prepare-build116-native.js
 
       - name: Generate and patch Android project
         working-directory: ${{ env.PROJECT_DIR }}
