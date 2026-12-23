@@ -1,0 +1,33 @@
+name: Export Rafiq source for Build 115 review
+
+on:
+  push:
+    branches:
+      - review/build115-google-auth
+
+permissions:
+  contents: read
+
+jobs:
+  export-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify and extract source
+        run: |
+          set -e
+          test -s app2.zip
+          unzip -t app2.zip
+          mkdir project2
+          unzip -q app2.zip -d project2
+          find project2 -type f -name package.json -print -quit | grep -q .
+      - name: Upload source archive and extracted project
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-build-source-review
+          path: |
+            app2.zip
+            project2/
+          if-no-files-found: error
+          retention-days: 1
