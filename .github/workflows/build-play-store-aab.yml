@@ -5,8 +5,10 @@ on:
   push:
     branches:
       - play-store-aab
+      - review/build115-google-auth
     paths:
       - .github/workflows/build-play-store-aab.yml
+      - apply-build115-patch.py
       - app2.zip
 
 permissions:
@@ -52,38 +54,34 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Project: $PROJECT_DIR"
 
-      - name: Apply reviewed Build 113 patch and bump Play version
+      - name: Apply Build 113 base patch and Build 115 fixes
         run: |
           set -e
           python3 apply-build113-patch.py "$PROJECT_DIR"
+          python3 apply-build115-patch.py "$PROJECT_DIR"
           cd "$PROJECT_DIR"
           python3 - <<'PY'
-          from pathlib import Path
           import json
-          root=Path(".")
-          p=root/"package.json"
-          data=json.loads(p.read_text(encoding="utf-8"))
-          if data.get("release",{}).get("androidVersionCode") != 113:
-              raise SystemExit("Expected patched Build 113 source before bumping")
-          data["release"]["androidVersionCode"]=114
-          p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          for rel in ["scripts/test-release-integrity.js","scripts/test-native-media-contract.js","scripts/test-app-experience.js","scripts/test-daily-rewards.js","scripts/verify-project.js"]:
-              f=root/rel
-              s=f.read_text(encoding="utf-8")
-              s=s.replace("androidVersionCode !== 113","androidVersionCode !== 114").replace("androidVersionCode!==113","androidVersionCode!==114")
-              s=s.replace("versionCode 113","versionCode 114").replace("v1 / 113","v1 / 114").replace("'`113`'","'`114`'").replace("'`112`'","'`114`'")
-              s=s.replace("v1 / Android versionCode 113","v1 / Android versionCode 114")
-              f.write_text(s,encoding="utf-8")
-          for rel in ["scripts/test-app-experience.js","www/v8.js"]:
-              f=root/rel
-              s=f.read_text(encoding="utf-8").replace('NEWS_VERSION="v1-build113"','NEWS_VERSION="v1-build114"')
-              f.write_text(s,encoding="utf-8")
-          readme=root/"README.md"
-          if readme.exists():
-              text=readme.read_text(encoding="utf-8")
-              text=text.replace("112","114").replace("113","114")
-              readme.write_text(text,encoding="utf-8")
-          print("Source version and README metadata updated to 114")
+          from pathlib import Path
+          root = Path(".")
+          data = json.loads((root / "package.json").read_text(encoding="utf-8"))
+          if data.get("release", {}).get("androidVersionCode") != 115:
+              raise SystemExit("Build 115 patch did not set Android versionCode 115")
+          app_id = json.loads((root / "capacitor.config.json").read_text(encoding="utf-8")).get("appId")
+          if app_id != "com.muslimpartnerstudio.rafiqalmuslim2":
+              raise SystemExit("Unexpected package ID before Android sync")
+          gs = json.loads((root / "native-assets/google-services.json").read_text(encoding="utf-8"))
+          client = next((c for c in gs.get("client", []) if c.get("client_info", {}).get("android_client_info", {}).get("package_name") == app_id), None)
+          if not client:
+              raise SystemExit("Firebase Android package is missing")
+          oauth = client.get("oauth_client", [])
+          required = {"4af25cafec65e727a9921212ad7cd77e27210bc9", "83ee343547ebdce046a9957b1d2258243b4361aa"}
+          present = {c.get("android_info", {}).get("certificate_hash", "").lower() for c in oauth if c.get("client_type") == 1}
+          if not required.issubset(present):
+              raise SystemExit("Firebase Android OAuth SHA-1 entries are incomplete")
+          if not any(c.get("client_type") == 3 and c.get("client_id") == "719851226756-g4pfjql6ce09cms1dba61annvhuto8l6.apps.googleusercontent.com" for c in oauth):
+              raise SystemExit("Firebase Web OAuth client is missing")
+          print("Build 115 package, Firebase Android/Web OAuth clients and SHA-1 fingerprints verified")
           PY
 
       - name: Configure Capacitor package ID
@@ -110,6 +108,12 @@ jobs:
           set -e
           npm install
           npm run verify
+
+      - name: Archive patched Build 115 source
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -e
+          zip -qr "$GITHUB_WORKSPACE/rafiq-almuslim-build115-source.zip" . -x "node_modules/*" "android/*" "*/.gradle/*"
 
       - name: Prepare Android project
         working-directory: ${{ env.PROJECT_DIR }}
@@ -301,9 +305,24 @@ jobs:
 
           jarsigner -verify -verbose -certs "$AAB" > "$RUNNER_TEMP/aab-signature-check.txt"
           keytool -printcert -jarfile "$AAB" > "$RUNNER_TEMP/aab-certificate.txt"
+          ACTUAL_SHA1=$(awk -F': ' '/SHA1:/ {gsub(/[[:space:]]/, "", $2); print toupper($2); exit}' "$RUNNER_TEMP/aab-certificate.txt")
+          EXPECTED_SHA1="83EE343547EBDCE046A9957B1D2258243B4361AA"
+          echo "AAB signer SHA-1: $ACTUAL_SHA1"
+          if [ "$ACTUAL_SHA1" != "$EXPECTED_SHA1" ]; then
+            echo "::error::AAB signer does not match the Firebase Android OAuth upload-key fingerprint."
+            exit 1
+          fi
           cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2.aab"
           echo "Signed AAB created and signature verified."
           ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim-2.aab"
+
+      - name: Upload Build 115 patched source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-build115-source
+          path: rafiq-almuslim-build115-source.zip
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload Play Store AAB artifact
         uses: actions/upload-artifact@v4
