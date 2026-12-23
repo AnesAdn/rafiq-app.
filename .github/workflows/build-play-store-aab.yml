@@ -8,6 +8,7 @@ on:
       - build-115-google-auth-hardening
     paths:
       - .github/workflows/build-play-store-aab.yml
+      - apply-build113-patch.py
       - app2.zip
 
 permissions:
