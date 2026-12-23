@@ -1,0 +1,282 @@
+name: Build 115 Installable Test APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - review/build115-google-auth
+    paths:
+      - .github/workflows/build-build115-apk.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Build 115 review branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle and cache dependencies
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Verify and extract patched Build 115 source
+        run: |
+          set -euo pipefail
+          ARCHIVE="app2_build115_google_adhan_fixed.zip"
+          test -s "$ARCHIVE"
+          unzip -t "$ARCHIVE"
+          mkdir -p project115
+          unzip -q "$ARCHIVE" -d project115
+          PACKAGE_JSON=$(find project115 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
+          test -n "$PACKAGE_JSON"
+          PROJECT_DIR=$(dirname "$PACKAGE_JSON")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Build 115 project: $PROJECT_DIR"
+
+      - name: Verify Build 115 package and Firebase OAuth fingerprints
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          pkg = json.loads(Path("package.json").read_text(encoding="utf-8"))
+          release = pkg.get("release", {})
+          if release.get("androidVersionCode") != 115:
+              raise SystemExit("Expected Android versionCode 115")
+
+          app_id = json.loads(Path("capacitor.config.json").read_text(encoding="utf-8")).get("appId")
+          expected_app_id = "com.muslimpartnerstudio.rafiqalmuslim2"
+          if app_id != expected_app_id:
+              raise SystemExit(f"Unexpected package ID: {app_id}")
+
+          gs = json.loads(Path("native-assets/google-services.json").read_text(encoding="utf-8"))
+          client = next((c for c in gs.get("client", []) if c.get("client_info", {}).get("android_client_info", {}).get("package_name") == app_id), None)
+          if not client:
+              raise SystemExit("Firebase Android client for the production package is missing")
+
+          oauth = client.get("oauth_client", [])
+          required = {
+              "4af25cafec65e727a9921212ad7cd77e27210bc9",
+              "83ee343547ebdce046a9957b1d2258243b4361aa"
+          }
+          present = {
+              c.get("android_info", {}).get("certificate_hash", "").lower()
+              for c in oauth if c.get("client_type") == 1
+          }
+          if not required.issubset(present):
+              raise SystemExit("Firebase Android OAuth SHA-1 entries are incomplete")
+
+          web_id = "719851226756-g4pfjql6ce09cms1dba61annvhuto8l6.apps.googleusercontent.com"
+          if not any(c.get("client_type") == 3 and c.get("client_id") == web_id for c in oauth):
+              raise SystemExit("Firebase Web OAuth client is missing")
+
+          print("Build 115 version, package ID and Firebase OAuth configuration verified.")
+          PY
+
+      - name: Install dependencies and verify source
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -euo pipefail
+          npm install
+          npm run verify
+
+      - name: Prepare Android project
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -euo pipefail
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          if [ -f scripts/patch-android.js ]; then
+            node scripts/patch-android.js
+          fi
+          npx cap sync android
+          test -f android/gradlew
+          chmod +x android/gradlew
+
+      - name: Remove restricted exact-alarm permission
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if not manifest.exists():
+              raise SystemExit("Android app manifest not found")
+
+          content = manifest.read_text(encoding="utf-8")
+          content = re.sub(
+              r'(?m)^\s*<uses-permission\b(?=[^>]*android:name="android\.permission\.USE_EXACT_ALARM")[^>]*/>\s*',
+              '',
+              content
+          )
+          if "xmlns:tools=" not in content:
+              content = content.replace("<manifest", '<manifest xmlns:tools="http://schemas.android.com/tools"', 1)
+          rule = '    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />\\n'
+          if rule.strip() not in content:
+              content = content.replace("<application", rule + "    <application", 1)
+          manifest.write_text(content, encoding="utf-8")
+          print("USE_EXACT_ALARM removed from the app manifest merger.")
+          PY
+
+      - name: Fix MainActivity lifecycle visibility
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          roots = [Path("android/app/src/main/java"), Path("native-assets/widget")]
+          found = False
+          for root in roots:
+              if not root.exists():
+                  continue
+              for file in root.rglob("MainActivity.java*"):
+                  content = file.read_text(encoding="utf-8")
+                  if "onDestroy" not in content:
+                      continue
+                  found = True
+                  updated = re.sub(r'\\bprotected(\\s+void\\s+onDestroy\\s*\\()', r'public\\1', content)
+                  if updated != content:
+                      file.write_text(updated, encoding="utf-8")
+                  elif not re.search(r'\\bpublic\\s+void\\s+onDestroy\\s*\\(', content):
+                      raise SystemExit(f"Unexpected onDestroy declaration: {file}")
+          if not found:
+              raise SystemExit("MainActivity onDestroy was not found")
+          print("MainActivity lifecycle visibility verified.")
+          PY
+
+      - name: Configure AdMob
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          content = path.read_text(encoding="utf-8")
+          admob = (
+              '        <meta-data '
+              'android:name="com.google.android.gms.ads.APPLICATION_ID" '
+              'android:value="ca-app-pub-6630383601701998~1024264367"/>\\n'
+          )
+          if "com.google.android.gms.ads.APPLICATION_ID" not in content:
+              if "</application>" not in content:
+                  raise SystemExit("AndroidManifest application tag not found")
+              content = content.replace("</application>", admob + "    </application>")
+              path.write_text(content, encoding="utf-8")
+          print("AdMob application ID verified.")
+          PY
+
+      - name: Build signed release APK
+        working-directory: ${{ env.PROJECT_DIR }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Required signing secret $name is missing."
+              exit 1
+            fi
+          done
+
+          export RELEASE_STORE_FILE="$RUNNER_TEMP/rafiq-release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RELEASE_STORE_FILE"
+          test -s "$RELEASE_STORE_FILE"
+
+          keytool -list -keystore "$RELEASE_STORE_FILE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+
+          export RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD"
+          export RELEASE_KEY_ALIAS="$KEY_ALIAS"
+          export RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+
+          cat > "$RUNNER_TEMP/release-signing.init.gradle" <<'GRADLE'
+          allprojects {
+              afterEvaluate { project ->
+                  if (project.plugins.hasPlugin("com.android.application")) {
+                      def android = project.extensions.findByName("android")
+                      if (android == null) throw new GradleException("Android extension not found")
+                      def signing = android.signingConfigs.findByName("release")
+                      if (signing == null) signing = android.signingConfigs.create("release")
+                      signing.storeFile = new File(System.getenv("RELEASE_STORE_FILE"))
+                      signing.storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                      signing.keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                      signing.keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+                      def releaseBuild = android.buildTypes.findByName("release")
+                      if (releaseBuild == null) throw new GradleException("Release build type not found")
+                      releaseBuild.signingConfig = signing
+                      releaseBuild.minifyEnabled = false
+                      releaseBuild.shrinkResources = false
+                  }
+              }
+          }
+          GRADLE
+
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon --max-workers=2 clean assembleRelease \
+            -I "$RUNNER_TEMP/release-signing.init.gradle" --stacktrace
+
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+
+          MERGED_MANIFEST=$(find app/build/intermediates -type f -name AndroidManifest.xml | grep -E '/merged_manifest(s)?/release/' | head -1 || true)
+          if [ -z "$MERGED_MANIFEST" ]; then
+            echo "::error::Release merged manifest not found."
+            exit 1
+          fi
+          if grep -q 'android.permission.USE_EXACT_ALARM' "$MERGED_MANIFEST"; then
+            echo "::error::USE_EXACT_ALARM remains in the Release manifest."
+            exit 1
+          fi
+
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/apk-signature.txt"
+          ACTUAL_SHA1=$(awk -F': ' '/Signer #1 certificate SHA-1 digest:/ {print toupper($2); exit}' "$RUNNER_TEMP/apk-signature.txt" | tr -d ':[:space:]')
+          EXPECTED_SHA1="83EE343547EBDCE046A9957B1D2258243B4361AA"
+          if [ "$ACTUAL_SHA1" != "$EXPECTED_SHA1" ]; then
+            echo "::error::APK signer SHA-1 does not match the Firebase upload-key OAuth fingerprint."
+            exit 1
+          fi
+
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build115-test.apk"
+          echo "Signed and verified Build 115 test APK:"
+          ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim-2-build115-test.apk"
+
+      - name: Upload installable test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-2-build115-test-apk
+          path: rafiq-almuslim-2-build115-test.apk
+          if-no-files-found: error
+          retention-days: 30
