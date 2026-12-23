@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - review/build117-playconsole-fixes
+      - review/build116-playconsole-fixes
     paths:
       - .github/workflows/build-build117.yml
-      - .ci/apply-build117-patch.py.gz.b64
+      - .ci/apply-build116-patch.py.gz.b64
 
 permissions:
   contents: write
@@ -44,8 +44,8 @@ jobs:
       - name: Apply Build 117 base patch and run source tests
         run: |
           set -euo pipefail
-          base64 -d .ci/apply-build117-patch.py.gz.b64 | gzip -dc > apply-build117-patch.py
-          python3 apply-build117-patch.py "$PROJECT_DIR"
+          base64 -d .ci/apply-build116-patch.py.gz.b64 | gzip -dc > apply-build116-patch.py
+          python3 apply-build116-patch.py "$PROJECT_DIR"
           cd "$PROJECT_DIR"
           npm install --no-audit --no-fund
           npm run verify
@@ -61,7 +61,7 @@ jobs:
           d=json.loads(p.read_text(encoding="utf-8"))
           d.setdefault("release", {})["androidVersionCode"]=117
           d["release"]["androidVersionName"]="v1"
-          p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+          p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           html=Path("www/index.html").read_text(encoding="utf-8")
           service=Path("native-assets/adhan/AdhanService.java.tpl").read_text(encoding="utf-8")
           required=['setAction("STOP")','PendingIntent.getService','إيقاف الأذان','addAction']
