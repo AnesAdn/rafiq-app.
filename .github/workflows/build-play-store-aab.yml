@@ -12,7 +12,7 @@ on:
       - app2.zip
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-aab:
@@ -113,7 +113,29 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -e
-          zip -qr "$GITHUB_WORKSPACE/rafiq-almuslim-build115-source.zip" . -x "node_modules/*" "android/*" "*/.gradle/*"
+          zip -qr "$GITHUB_WORKSPACE/app2_build115_google_adhan_fixed.zip" . -x "node_modules/*" "android/*" "*/.gradle/*"
+
+      - name: Commit Build 115 source ZIP to review branch
+        run: |
+          set -e
+          test -s app2_build115_google_adhan_fixed.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app2_build115_google_adhan_fixed.zip
+          if git diff --cached --quiet; then
+            echo "Build 115 source ZIP is already present."
+          else
+            git commit -m "Add verified Build 115 source ZIP"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Upload Build 115 patched source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-build115-source
+          path: app2_build115_google_adhan_fixed.zip
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Prepare Android project
         working-directory: ${{ env.PROJECT_DIR }}
@@ -315,14 +337,6 @@ jobs:
           cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2.aab"
           echo "Signed AAB created and signature verified."
           ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim-2.aab"
-
-      - name: Upload Build 115 patched source artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: rafiq-almuslim-build115-source
-          path: rafiq-almuslim-build115-source.zip
-          if-no-files-found: error
-          retention-days: 30
 
       - name: Upload Play Store AAB artifact
         uses: actions/upload-artifact@v4
