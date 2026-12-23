@@ -305,6 +305,7 @@ jobs:
 
           gradle_retry clean
           gradle_retry bundleRelease -I "$RUNNER_TEMP/release-signing.init.gradle" --stacktrace
+          gradle_retry assembleRelease -I "$RUNNER_TEMP/release-signing.init.gradle" --stacktrace
 
           MERGED_MANIFEST=$(find app/build/intermediates -type f -name AndroidManifest.xml | grep -E '/merged_manifest(s)?/release/' | head -1 || true)
           if [ -z "$MERGED_MANIFEST" ]; then
@@ -327,7 +328,7 @@ jobs:
 
           jarsigner -verify -verbose -certs "$AAB" > "$RUNNER_TEMP/aab-signature-check.txt"
           keytool -printcert -jarfile "$AAB" > "$RUNNER_TEMP/aab-certificate.txt"
-          ACTUAL_SHA1=$(awk -F': ' '/SHA1:/ {gsub(/[[:space:]]/, "", $2); print toupper($2); exit}' "$RUNNER_TEMP/aab-certificate.txt")
+          ACTUAL_SHA1=$(awk -F': ' '/SHA1:/ {gsub(/[:[:space:]]/, "", $2); print toupper($2); exit}' "$RUNNER_TEMP/aab-certificate.txt")
           EXPECTED_SHA1="83EE343547EBDCE046A9957B1D2258243B4361AA"
           echo "AAB signer SHA-1: $ACTUAL_SHA1"
           if [ "$ACTUAL_SHA1" != "$EXPECTED_SHA1" ]; then
@@ -335,14 +336,41 @@ jobs:
             exit 1
           fi
           cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2.aab"
-          echo "Signed AAB created and signature verified."
-          ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim-2.aab"
+
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: Signed release APK not found."
+            find app/build/outputs -type f || true
+            exit 1
+          fi
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "ERROR: apksigner not found."
+            exit 1
+          fi
+          "$APKSIGNER" verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/apk-certificate.txt"
+          APK_SHA1=$(awk -F': ' '/Signer #1 certificate SHA-1 digest:/ {gsub(/[:[:space:]]/, "", $2); print toupper($2); exit}' "$RUNNER_TEMP/apk-certificate.txt")
+          if [ "$APK_SHA1" != "$EXPECTED_SHA1" ]; then
+            echo "::error::APK signer does not match Firebase upload-key OAuth fingerprint: $APK_SHA1"
+            exit 1
+          fi
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build115-test.apk"
+          echo "Signed AAB and installable test APK created and signatures verified."
+          ls -lh "$GITHUB_WORKSPACE/rafiq-almuslim-2.aab" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build115-test.apk"
 
       - name: Upload Play Store AAB artifact
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-play-store-aab
           path: rafiq-almuslim-2.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Build 115 test APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-2-build115-test-apk
+          path: rafiq-almuslim-2-build115-test.apk
           if-no-files-found: error
           retention-days: 30
 
