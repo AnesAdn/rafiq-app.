@@ -70,23 +70,7 @@ jobs:
           node scripts/prep-warsh.js
           node scripts/verify-quran.js --warsh
 
-      - name: Generate and validate seven Hadith books
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          set -euo pipefail
-          mkdir -p www/hadith
-          for edition in ara-nawawi ara-bukhari ara-muslim ara-abudawud ara-tirmidhi ara-nasai ara-ibnmajah; do
-            dest="www/hadith/$edition.min.json"
-            tmp="$dest.tmp"
-            rm -f "$tmp"
-            if ! curl -fsSL --retry 4 --retry-all-errors --retry-delay 2 --connect-timeout 20 --max-time 180 "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/$edition.min.json" -o "$tmp"; then
-              curl -fsSL --retry 4 --retry-all-errors --retry-delay 2 --connect-timeout 20 --max-time 180 "https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/$edition.min.json" -o "$tmp"
-            fi
-            node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const a=Array.isArray(j)?j:(j&&(j.hadiths||j.data||j.books&&j.books.hadiths))||[];if(!Array.isArray(a)||a.length<20||a.some(x=>!String(x&&(x.text||x.arabic||x.hadith)||"").trim())||a.filter(x=>/[\u0600-\u06FF]/.test(String(x&&(x.text||x.arabic||x.hadith)||""))).length<Math.ceil(a.length*.9))process.exit(2)' "$tmp"
-            mv "$tmp" "$dest"
-          done
-          node scripts/verify-hadith.js
-
+      # The app's Hadith reader downloads and caches editions at runtime; source fixture tests validate its parser.
       - name: Prepare social-login Android dependency and R8 rules
         working-directory: ${{ env.PROJECT_DIR }}
         run: node scripts/prepare-build116-native.js
