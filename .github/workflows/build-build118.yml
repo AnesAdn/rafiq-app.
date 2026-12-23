@@ -168,9 +168,9 @@ jobs:
           pkg = json.loads(Path("capacitor.config.json").read_text(encoding="utf-8"))["appId"]
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text(encoding="utf-8")
-          if not re.search(r"minifyEnabled\\s+true", text):
+          if not re.search(r"minifyEnabled\s+true", text):
               raise SystemExit("R8 minification was not enabled by the Android patch")
-          text, count = re.subn(r"shrinkResources\\s+true", "shrinkResources false", text)
+          text, count = re.subn(r"shrinkResources\s+true", "shrinkResources false", text)
           if count != 1:
               raise SystemExit(f"Expected one resource-shrinking setting, found {count}")
           gradle.write_text(text, encoding="utf-8")
@@ -195,8 +195,8 @@ jobs:
           ]
           for line in additions:
               if line and line not in existing:
-                  existing += line + "\\n"
-          rules.write_text(existing.rstrip() + "\\n", encoding="utf-8")
+                  existing += line + "\n"
+          rules.write_text(existing.rstrip() + "\n", encoding="utf-8")
           print("R8 enabled; resource shrinking disabled; conservative Capacitor/Firebase/Media3/Google/adhan keep rules added.")
           PY
           node scripts/verify-native-android.js
@@ -281,7 +281,7 @@ jobs:
                 signing.keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
                 def releaseBuild = android.buildTypes.findByName("release")
                 releaseBuild.signingConfig = signing
-                releaseBuild.minifyEnabled = false
+                releaseBuild.minifyEnabled = true
                 releaseBuild.shrinkResources = false
               }
             }
