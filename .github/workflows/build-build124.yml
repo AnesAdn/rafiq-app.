@@ -159,45 +159,38 @@ jobs:
 
           receiver=Path("native-assets/adhan/AdhanAlarmReceiver.java.tpl")
           s=receiver.read_text(encoding="utf-8")
-          import re
-          pattern=r'(?m)^(\s*)\.setAutoCancel\(true\)\.setCategory\(Notification\.CATEGORY_ALARM\)\n\1\.setVisibility\(Notification\.VISIBILITY_PUBLIC\)\.setPriority\(Notification\.PRIORITY_HIGH\);'
-          def add_stop(m):
-              indent=m.group(1)
-              return (indent+'.setAutoCancel(false).setOngoing(true).setCategory(Notification.CATEGORY_ALARM)\n'
-                      +indent+'.setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_HIGH);\n'
-                      +indent+'Intent stop = new Intent(c, AdhanService.class).setAction("STOP");\n'
-                      +indent+'PendingIntent stopPi = PendingIntent.getService(c, 63, stop,\n'
-                      +indent+'        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);\n'
-                      +indent+'b.addAction(android.R.drawable.ic_menu_close_clear_cancel, "إيقاف الأذان", stopPi);')
-          s2,n=re.subn(pattern,add_stop,s,count=1)
-          if n==0 and not ('setAction("STOP")' in s and 'إيقاف الأذان' in s and 'b.addAction' in s):
-              raise SystemExit("Fallback adhan notification stop action could not be added")
-          receiver.write_text(s2,encoding="utf-8")
+          if not ('setAction("STOP")' in s and 'إيقاف الأذان' in s and 'b.addAction' in s):
+              old='.setAutoCancel(true).setCategory(Notification.CATEGORY_ALARM)'
+              if old not in s:
+                  raise SystemExit("Fallback adhan notification builder could not be located")
+              s=s.replace(old,'.setAutoCancel(false).setOngoing(true).setCategory(Notification.CATEGORY_ALARM)',1)
+              old2='.setVisibility(Notification.VISIBILITY_PUBLIC).setPriority(Notification.PRIORITY_HIGH);'
+              if old2 not in s:
+                  raise SystemExit("Fallback notification visibility/priority line could not be located")
+              action='\n                Intent stop = new Intent(c, AdhanService.class).setAction("STOP");\n                PendingIntent stopPi = PendingIntent.getService(c, 63, stop,\n                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);\n                b.addAction(android.R.drawable.ic_menu_close_clear_cancel, "إيقاف الأذان", stopPi);'
+              s=s.replace(old2,old2+action,1)
+              receiver.write_text(s,encoding="utf-8")
 
           service=Path("native-assets/adhan/AdhanService.java.tpl")
           s=service.read_text(encoding="utf-8")
-          old='.setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true)'
-          new='.setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).setOnlyAlertOnce(true).setPriority(Notification.PRIORITY_HIGH)'
-          if old not in s:
-              raise SystemExit("Foreground adhan notification configuration not found")
-          service.write_text(s.replace(old,new,1),encoding="utf-8")
+          if '.setOnlyAlertOnce(true)' not in s:
+              if '.setOngoing(true)' not in s:
+                  raise SystemExit("Foreground adhan notification ongoing flag missing")
+              s=s.replace('.setOngoing(true)','.setOngoing(true).setOnlyAlertOnce(true).setPriority(Notification.PRIORITY_HIGH)',1)
+              service.write_text(s,encoding="utf-8")
 
-          test=Path("scripts/test-adhan-settings.js")
-          s=test.read_text(encoding="utf-8")
-          marker='console.log("Adhan settings OK:'
-          checks='''
-          const iqama = read("www/v21.js");
-          if (!iqama.includes('DEF={"الفجر":15,"الظهر":10,"العصر":10,"المغرب":5,"العشاء":10},JUM=25')) fail("default iqama offsets must be Fajr 15, Dhuhr/Asr/Isha 10, Maghrib 5 and Friday 25 minutes");
-          if (!receiver.includes('setAction("STOP")') || !receiver.includes('إيقاف الأذان') || !receiver.includes('b.addAction')) fail("fallback adhan notification must include a working stop action");
-          if (!service.includes('إيقاف الأذان') || !service.includes('addAction') || !service.includes('setAction("STOP")')) fail("foreground adhan notification must include a stop action");
-          '''
-          if "default iqama offsets must be" not in s:
-              if marker not in s: raise SystemExit("Adhan settings test output marker not found")
-              s=s.replace(marker,checks+"\\n"+marker,1)
-              test.write_text(s,encoding="utf-8")
-          print("Build 124 iqama defaults and both adhan notification stop paths patched.")
+          print("Build 124 iqama defaults and notification stop action paths patched.")
           PY
           node scripts/test-adhan-settings.js
+          node - <<'NODE'
+          const fs=require("fs");
+          const iqama=fs.readFileSync("www/v21.js","utf8");
+          const receiver=fs.readFileSync("native-assets/adhan/AdhanAlarmReceiver.java.tpl","utf8");
+          const service=fs.readFileSync("native-assets/adhan/AdhanService.java.tpl","utf8");
+          if(!iqama.includes('DEF={"الفجر":15,"الظهر":10,"العصر":10,"المغرب":5,"العشاء":10},JUM=25')) throw Error("Wrong default iqama values");
+          for(const [name,src] of [["fallback",receiver],["foreground",service]]) if(!src.includes('setAction("STOP")')||!src.includes('إيقاف الأذان')||!src.includes("addAction")) throw Error(name+" adhan stop action missing");
+          console.log("Build 124 notification and iqama contract OK");
+          NODE
 
       - name: Generate and validate Hafs Quran data
         working-directory: ${{ env.PROJECT_DIR }}
