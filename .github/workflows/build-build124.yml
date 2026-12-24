@@ -1,4 +1,4 @@
-name: Build 124 - Startup crash and adhan stop
+name: Build 125 - Google reauthentication recovery and adhan stability
 
 on:
   workflow_dispatch:
@@ -6,14 +6,14 @@ on:
     branches:
       - review/build116-playconsole-fixes
     paths:
-      - .github/workflows/build-build124.yml
-      - app2_build123_times_header_scope.zip
+      - .github/workflows/build-build125.yml
+      - apply-build125-google-fix.py
 
 permissions:
   contents: write
 
 jobs:
-  build-124:
+  build-125:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -101,7 +101,7 @@ jobs:
           PY
           npm run verify
 
-      - name: Set Build 124 version and verify adhan stop action
+      - name: Set Build 125 version and verify adhan stop action
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
@@ -110,7 +110,7 @@ jobs:
           from pathlib import Path
           p=Path("package.json")
           d=json.loads(p.read_text(encoding="utf-8"))
-          d.setdefault("release", {})["androidVersionCode"]=124
+          d.setdefault("release", {})["androidVersionCode"]=125
           d["release"]["androidVersionName"]="v1"
           p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           config_path=Path("capacitor.config.json")
@@ -130,7 +130,7 @@ jobs:
 
           if system_bars.get("insetsHandling")!="disable":
               raise SystemExit("SystemBars automatic inset handling must be disabled when native insets are applied manually")
-          print("Build 124 delegates all Android system-bar insets to the native activity.")
+          print("Build 125 delegates all Android system-bar insets to the native activity.")
 
           service=Path("native-assets/adhan/AdhanService.java.tpl").read_text(encoding="utf-8")
           required=['setAction("STOP")','PendingIntent.getService','إيقاف الأذان','addAction']
@@ -138,10 +138,10 @@ jobs:
               raise SystemExit("Adhan stop action is missing from the active notification")
           if 'S.sn="4"' not in html:
               raise SystemExit("Mishary Alafasy default adhan setting was not preserved")
-          print("Build 124 version and in-notification adhan stop action verified.")
+          print("Build 125 version and in-notification adhan stop action verified.")
           PY
 
-      - name: Apply Build 124 adhan notification and iqama defaults
+      - name: Apply Build 125 adhan notification and iqama defaults
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
@@ -179,7 +179,7 @@ jobs:
               s=s.replace('.setOngoing(true)','.setOngoing(true).setOnlyAlertOnce(true).setPriority(Notification.PRIORITY_HIGH)',1)
               service.write_text(s,encoding="utf-8")
 
-          print("Build 124 iqama defaults and notification stop action paths patched.")
+          print("Build 125 iqama defaults and notification stop action paths patched.")
           PY
           node scripts/test-adhan-settings.js
           node - <<'NODE'
@@ -189,8 +189,15 @@ jobs:
           const service=fs.readFileSync("native-assets/adhan/AdhanService.java.tpl","utf8");
           if(!iqama.includes('DEF={"الفجر":15,"الظهر":10,"العصر":10,"المغرب":5,"العشاء":10},JUM=25')) throw Error("Wrong default iqama values");
           for(const [name,src] of [["fallback",receiver],["foreground",service]]) if(!src.includes('setAction("STOP")')||!src.includes('إيقاف الأذان')||!src.includes("addAction")) throw Error(name+" adhan stop action missing");
-          console.log("Build 124 notification and iqama contract OK");
+          console.log("Build 125 notification and iqama contract OK");
           NODE
+
+      - name: Apply Build 125 Google session recovery patch and verify source
+        run: |
+          set -euo pipefail
+          python3 apply-build125-google-fix.py "$PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          npm run verify
 
       - name: Generate and validate Hafs Quran data
         working-directory: ${{ env.PROJECT_DIR }}
@@ -261,7 +268,7 @@ jobs:
           if "WindowInsetsCompat.Type.systemBars()" not in s or "ViewCompat.requestApplyInsets(safeContent)" not in s:
               raise SystemExit("Android 15+ manual insets were not applied")
           p.write_text(s,encoding="utf-8")
-          print("Build 124 native system-bar insets patch verified:",p)
+          print("Build 125 native system-bar insets patch verified:",p)
           PY
           # Keep the generated Gradle template unchanged. The signing init script below
           # explicitly disables minification and resource shrinking for the release build.
@@ -299,19 +306,19 @@ jobs:
           print("Exact-alarm removal, AdMob and MainActivity lifecycle fixes applied.")
           PY
           test -f android/app/proguard-rules.pro
-          echo "Build 124 configuration: R8 and resource shrinking disabled by the Gradle release init script."
+          echo "Build 125 configuration: R8 and resource shrinking disabled by the Gradle release init script."
 
-      - name: Archive Build 124 source on review branch
+      - name: Archive Build 125 source on review branch
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
-          zip -qr "$GITHUB_WORKSPACE/app2_build124_adhan_iqama.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+          zip -qr "$GITHUB_WORKSPACE/app2_build125_adhan_iqama.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app2_build124_adhan_iqama.zip
+          git add app2_build125_adhan_iqama.zip
           if ! git diff --cached --quiet; then
-            git commit -m "Add reviewed Build 124 source archive"
+            git commit -m "Add reviewed Build 125 source archive"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
@@ -376,28 +383,28 @@ jobs:
           # helper classes even when the corresponding feature is unused. Do not
           # reject a valid release solely because those dependency classes exist.
 
-          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build124.aab"
-          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build124-test.apk"
+          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build125.aab"
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build125-test.apk"
           
 
       - name: Upload Google Play AAB
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-2-build124-play-store-aab
-          path: rafiq-almuslim-2-build124.aab
+          name: rafiq-almuslim-2-build125-play-store-aab
+          path: rafiq-almuslim-2-build125.aab
           if-no-files-found: error
           retention-days: 30
-      - name: Upload installable Build 124 APK
+      - name: Upload installable Build 125 APK
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-2-build124-test-apk
-          path: rafiq-almuslim-2-build124-test.apk
+          name: rafiq-almuslim-2-build125-test-apk
+          path: rafiq-almuslim-2-build125-test.apk
           if-no-files-found: error
           retention-days: 30
-      - name: Upload Build 124 source
+      - name: Upload Build 125 source
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-build124-source
-          path: app2_build124_adhan_iqama.zip
+          name: rafiq-almuslim-build125-source
+          path: app2_build125_adhan_iqama.zip
           if-no-files-found: error
           retention-days: 30
