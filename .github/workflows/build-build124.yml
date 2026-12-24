@@ -6,7 +6,7 @@ on:
     branches:
       - review/build116-playconsole-fixes
     paths:
-      - .github/workflows/build-build125.yml
+      - .github/workflows/build-build124.yml
       - apply-build125-google-fix.py
 
 permissions:
