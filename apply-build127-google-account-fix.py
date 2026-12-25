@@ -21,7 +21,7 @@ write("package.json", json.dumps(pkg, ensure_ascii=False, indent=2) + "\n")
 
 v7 = read("www/v7.js")
 old_login = 'socialPlugin.login({provider:"google",options:{}})'
-new_login = 'socialPlugin.login({provider:"google",options:{style:"standard",filterByAuthorizedAccounts:false,scopes:["profile","email"]}})'
+new_login = 'socialPlugin.login({provider:"google",options:{style:"bottom",filterByAuthorizedAccounts:false,scopes:["profile","email"]}})'
 if new_login not in v7:
     if old_login not in v7:
         raise SystemExit("Google login call changed unexpectedly; refusing to patch blindly")
@@ -86,8 +86,8 @@ if "filterByAuthorizedAccounts:false" not in auth:
     idx = auth.find(marker)
     if idx < 0:
         raise SystemExit("Firebase auth test insertion point missing")
-    extra = """if (!read('www/v7.js').includes('filterByAuthorizedAccounts:false') || !read('www/v7.js').includes('style:"standard"')) fail('Google must use the standard account picker for all accounts');
-if (read('www/v7.js').includes('gdbg(e,m);gm(reauth?')) fail('Google [16] must not show a raw technical alert');
+    extra = """if (!read('www/v7.js').includes('filterByAuthorizedAccounts:false') || !read('www/v7.js').includes('style:"bottom"')) fail('Google bottom-sheet login must allow all accounts');
+if (!read('www/v7.js').includes('if(!reauth)gdbg(e,m);gm(reauth?')) fail('Google [16] must suppress raw technical alerts');
 const oauthConfig = read('www/google-auth-config.js');
 if (!oauthConfig.includes('719851226756-g4pfjql6ce09cms1dba61annvhuto8l6.apps.googleusercontent.com')) fail('Google Web Client ID is missing');
 const configScript = html.indexOf('<script src="google-auth-config.js"></script>');
@@ -108,7 +108,7 @@ section = """## معالجة خطأ Google [16] في Build 127
 
 - ملف google-services.json يتضمن الحزمة الحالية وبصمتي Play App Signing ومفتاح الرفع، ويُنسخ إلى مشروع Android أثناء البناء.
 - ملف google-auth-config.js يوفّر Web OAuth Client ID ويُحمّل قبل كود تسجيل الدخول.
-- يستخدم Build 127 نافذة اختيار الحساب القياسية مع filterByAuthorizedAccounts=false حتى لا يقتصر الاختيار على الحسابات التي سبق اعتمادها.
+- يستخدم Build 127 واجهة اختيار الحساب السفلية مع filterByAuthorizedAccounts=false، وتنتقل الإضافة تلقائيًا إلى الواجهة القياسية إذا تعذر إظهار السفلية حتى لا يقتصر الاختيار على الحسابات التي سبق اعتمادها.
 - إذا استمر الخطأ لحساب معيّن فقط، افحص Audience في Google Auth Platform: استخدم External لمستخدمي Gmail، وأضف الحساب إلى Test users إذا كانت الحالة Testing. افحص أيضًا إعداد Sign in with Google في حساب Google وقيود Family Link.
 """
 if start >= 0:
