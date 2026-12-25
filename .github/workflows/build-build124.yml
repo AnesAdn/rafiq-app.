@@ -1,4 +1,4 @@
-name: Build 125 - Google reauthentication recovery and adhan stability
+name: Build 126 - Google Sign-In 9.0.3 recovery and adhan stability
 
 on:
   workflow_dispatch:
@@ -8,12 +8,13 @@ on:
     paths:
       - .github/workflows/build-build124.yml
       - apply-build125-google-fix.py
+      - apply-build126-google-fix.py
 
 permissions:
   contents: write
 
 jobs:
-  build-125:
+  build-126:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -192,11 +193,20 @@ jobs:
           console.log("Build 125 notification and iqama contract OK");
           NODE
 
-      - name: Apply Build 125 Google session recovery patch and verify source
+      - name: Apply Build 125 Google session baseline and verify source
         run: |
           set -euo pipefail
           python3 apply-build125-google-fix.py "$PROJECT_DIR"
           cd "$PROJECT_DIR"
+          npm run verify
+
+      - name: Apply Build 126 Google Sign-In 9.0.3 recovery
+        run: |
+          set -euo pipefail
+          python3 apply-build126-google-fix.py "$PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          npm install --no-audit --no-fund
+          npm ls @capgo/capacitor-social-login
           npm run verify
 
       - name: Generate and validate Hafs Quran data
@@ -308,17 +318,17 @@ jobs:
           test -f android/app/proguard-rules.pro
           echo "Build 125 configuration: R8 and resource shrinking disabled by the Gradle release init script."
 
-      - name: Archive Build 125 source on review branch
+      - name: Archive Build 126 source on review branch
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
-          zip -qr "$GITHUB_WORKSPACE/app2_build125_adhan_iqama.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+          zip -qr "$GITHUB_WORKSPACE/app2_build126_google_recovery.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app2_build125_adhan_iqama.zip
           if ! git diff --cached --quiet; then
-            git commit -m "Add reviewed Build 125 source archive"
+            git commit -m "Add reviewed Build 126 source archive"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
@@ -383,28 +393,28 @@ jobs:
           # helper classes even when the corresponding feature is unused. Do not
           # reject a valid release solely because those dependency classes exist.
 
-          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build125.aab"
-          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build125-test.apk"
+          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build126.aab"
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build126-test.apk"
           
 
       - name: Upload Google Play AAB
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-2-build125-play-store-aab
+          name: rafiq-almuslim-2-build126-play-store-aab
           path: rafiq-almuslim-2-build125.aab
           if-no-files-found: error
           retention-days: 30
       - name: Upload installable Build 125 APK
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-2-build125-test-apk
+          name: rafiq-almuslim-2-build126-test-apk
           path: rafiq-almuslim-2-build125-test.apk
           if-no-files-found: error
           retention-days: 30
       - name: Upload Build 125 source
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-build125-source
+          name: rafiq-almuslim-build126-source
           path: app2_build125_adhan_iqama.zip
           if-no-files-found: error
           retention-days: 30
