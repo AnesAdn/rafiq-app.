@@ -44,6 +44,7 @@ replacements = {
     "scripts/test-app-experience.js": [
         ("androidVersionCode !== 126", "androidVersionCode !== 127"),
         ("v1-build126", "v1-build127"),
+        (chr(96)+"126"+chr(96), chr(96)+"127"+chr(96)),
         ("v1 / 126", "v1 / 127"),
     ],
     "scripts/test-build116-hardening.js": [
