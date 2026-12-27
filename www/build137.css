@@ -1,0 +1,89 @@
+/* Build 137 — immersive reading mode and working, persisted Mushaf zoom. */
+/* The CSS variable supersedes the older !important font clamp so the +/- controls can actually resize Quran text. */
+#rd.b134-reader-active #rp{
+  font-size:var(--b137-font-size,clamp(24px,5.7vw,34px))!important;
+  flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  width:100%!important;box-sizing:border-box!important;
+}
+#rd.b137-focus-reading{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+  overflow:hidden!important;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;
+  margin:0!important;gap:0!important;
+}
+#rd.b137-focus-reading #rdh{display:none!important}
+#rd.b137-focus-reading #rpn{display:none!important}
+#rd.b137-focus-reading #rp{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  width:100vw!important;max-width:none!important;margin:0!important;
+  padding:clamp(18px,3.4vh,36px) clamp(18px,5vw,48px) 28px!important;
+  overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;scrollbar-width:thin!important;
+  border-radius:0!important;border-inline:0!important;
+  line-height:2.48!important;text-align:justify!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pgb) 50%,transparent)!important;
+  background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--pg1) 99%,white),var(--pg1) 60%,var(--pg2))!important;
+}
+#rd.b137-focus-reading[data-layout="comfortable"] #rp{
+  background:var(--pg1)!important;border-radius:0!important;
+  padding-inline:clamp(20px,6vw,54px)!important;line-height:2.55!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pgb) 32%,transparent)!important;
+}
+#rd.b137-focus-reading #rp .msh-running-head{margin-bottom:14px!important;padding-bottom:10px!important}
+#rd.b137-focus-reading #rp .sbn{margin:16px 0 12px!important}
+#rd.b137-focus-reading #rpf.b135-page-footer{
+  display:flex!important;flex:0 0 auto!important;min-height:42px!important;
+  align-items:center!important;justify-content:center!important;gap:10px!important;
+  padding:5px 10px!important;margin:0!important;
+  border-top:1px solid color-mix(in srgb,var(--pgb) 55%,transparent)!important;
+  background:linear-gradient(180deg,var(--pg2),var(--pg1))!important;
+}
+#rd.b137-focus-reading #b137-exit-focus{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;min-width:82px!important;min-height:30px!important;
+  margin:0!important;padding:4px 11px!important;border-radius:999px!important;
+  border:1px solid color-mix(in srgb,var(--pgb) 80%,transparent)!important;
+  background:color-mix(in srgb,var(--pg2) 70%,var(--pg1))!important;
+  color:var(--pga)!important;font-size:11px!important;font-weight:800!important;
+}
+#rd.b137-focus-reading #rdn{
+  display:flex!important;flex:0 0 auto!important;position:relative!important;inset:auto!important;
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
+  justify-content:center!important;align-items:center!important;flex-wrap:nowrap!important;
+  gap:6px!important;margin:0!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px))!important;
+  border:0!important;border-top:1px solid var(--pgb)!important;border-radius:0!important;
+  background:color-mix(in srgb,var(--pg1) 98%,transparent)!important;
+  box-shadow:0 -4px 14px rgba(0,0,0,.08)!important;
+}
+#rd.b137-focus-reading #rdn .btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:38px!important;margin:0!important;
+  padding:6px 9px!important;font-size:11px!important;white-space:nowrap!important;
+}
+#rd.b137-focus-reading #rdn input{
+  flex:0 1 58px!important;width:58px!important;min-width:48px!important;
+  height:38px!important;min-height:38px!important;margin:0!important;padding:3px!important;
+}
+#rd.b137-focus-reading #rdn .b137-focus-zoom{
+  display:inline-flex!important;flex:0 0 36px!important;width:36px!important;
+  min-width:36px!important;height:38px!important;padding:3px!important;
+  border-radius:11px!important;font-size:15px!important;font-weight:900!important;
+}
+#rd.b134-reader-active:not(.b137-focus-reading) #b137-exit-focus,
+#rd.b134-reader-active:not(.b137-focus-reading) #rdn .b137-focus-zoom{display:none!important}
+#rd.b137-focus-reading #ract{
+  display:block;flex:0 1 auto!important;max-height:22dvh!important;overflow-y:auto!important;
+  margin:0!important;border-radius:0!important;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px))!important;
+}
+@media(max-width:390px){
+ #rd.b137-focus-reading #rdn{gap:4px!important;padding-inline:4px!important}
+ #rd.b137-focus-reading #rdn .btn{padding-inline:6px!important;font-size:10px!important}
+ #rd.b137-focus-reading #rdn input{flex-basis:48px!important;width:48px!important;min-width:42px!important}
+ #rd.b137-focus-reading #rdn .b137-focus-zoom{flex-basis:32px!important;width:32px!important;min-width:32px!important}
+}
+@media(max-height:650px){
+ #rd.b137-focus-reading #rp{padding-top:12px!important;line-height:2.25!important}
+ #rd.b137-focus-reading #rpf.b135-page-footer{min-height:36px!important}
+ #rd.b137-focus-reading #rdn{padding-top:4px!important;padding-bottom:4px!important}
+}
+@media(prefers-reduced-motion:reduce){#rd.b137-focus-reading *{scroll-behavior:auto!important;transition:none!important}}
