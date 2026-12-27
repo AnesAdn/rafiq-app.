@@ -348,9 +348,9 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app2_build127_google_account_fix.zip
+          git add app2_build128_adhkar_locations_fix.zip
           if ! git diff --cached --quiet; then
-            git commit -m "Add reviewed Build 127 source archive"
+            git commit -m "Add reviewed Build 128 source archive"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
@@ -416,27 +416,27 @@ jobs:
           # reject a valid release solely because those dependency classes exist.
 
           cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build128.aab"
-          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build127-test.apk"
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build128-test.apk"
           
 
       - name: Upload Google Play AAB
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-2-build127-play-store-aab
-          path: rafiq-almuslim-2-build127.aab
+          name: rafiq-almuslim-2-build128-play-store-aab
+          path: rafiq-almuslim-2-build128.aab
           if-no-files-found: error
           retention-days: 30
       - name: Upload installable Build 128 APK
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-2-build127-test-apk
-          path: rafiq-almuslim-2-build127-test.apk
+          name: rafiq-almuslim-2-build128-test-apk
+          path: rafiq-almuslim-2-build128-test.apk
           if-no-files-found: error
           retention-days: 30
       - name: Upload Build 128 source
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-build128-source
-          path: app2_build127_google_account_fix.zip
+          path: app2_build128_adhkar_locations_fix.zip
           if-no-files-found: error
           retention-days: 30
