@@ -250,7 +250,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build139-play-store-aab
-          path: rafiq-almuslim-2-build138.aab
+          path: rafiq-almuslim-2-build139.aab
           if-no-files-found: error
           retention-days: 30
 
@@ -258,7 +258,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build139-test-apk
-          path: rafiq-almuslim-2-build138-test.apk
+          path: rafiq-almuslim-2-build139-test.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -266,6 +266,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-build139-source
-          path: app2_build138_mushaf_contrast.zip
+          path: app2_build139_reader_startup.zip
           if-no-files-found: error
           retention-days: 30
