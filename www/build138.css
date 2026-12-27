@@ -1,0 +1,113 @@
+/* Build 138 — strong readable Quran text in every theme; remove legacy overlay artifacts. */
+#rd.b134-reader-active #rp,
+#rd.b137-focus-reading #rp{
+  color:#2a2118!important;
+  -webkit-text-fill-color:#2a2118!important;
+  opacity:1!important;
+  isolation:isolate!important;
+  text-shadow:none!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+  text-rendering:optimizeLegibility!important;
+  forced-color-adjust:none!important;
+}
+/* Force real ink on the verse spans themselves; do not rely on an inherited custom property. */
+#rd.b134-reader-active #rp .ay,
+#rd.b137-focus-reading #rp .ay,
+#rd.b134-reader-active #rp .bsm,
+#rd.b137-focus-reading #rp .bsm,
+#rd.b134-reader-active #rp .msh-running-head,
+#rd.b137-focus-reading #rp .msh-running-head{
+  color:#2a2118!important;
+  -webkit-text-fill-color:#2a2118!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+  font-synthesis:weight style!important;
+}
+/* Remove the old pseudo page counter/noise layer; the footer is the sole page number. */
+#rd.b134-reader-active #rp::before,
+#rd.b134-reader-active #rp::after,
+#rd.b137-focus-reading #rp::before,
+#rd.b137-focus-reading #rp::after{
+  content:none!important;
+  display:none!important;
+  opacity:0!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+/* Verse numbers are intentionally gold and restrained, not dark-filled badges. */
+#rd.b134-reader-active #rp .ae,
+#rd.b137-focus-reading #rp .ae{
+  color:#8a5a12!important;
+  -webkit-text-fill-color:#8a5a12!important;
+  background:#f4e7c4!important;
+  border:1px solid #c9a55a!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65)!important;
+}
+/* Keep contrast correct when readers switch paper palettes. */
+#rd.b134-reader-active[data-rt="sepia"] #rp,
+#rd.b134-reader-active[data-rt="sepia"] #rp .ay,
+#rd.b134-reader-active[data-rt="sepia"] #rp .bsm,
+#rd.b134-reader-active[data-rt="sepia"] #rp .msh-running-head,
+#rd.b137-focus-reading[data-rt="sepia"] #rp,
+#rd.b137-focus-reading[data-rt="sepia"] #rp .ay,
+#rd.b137-focus-reading[data-rt="sepia"] #rp .bsm,
+#rd.b137-focus-reading[data-rt="sepia"] #rp .msh-running-head{
+  color:#3a2b17!important;-webkit-text-fill-color:#3a2b17!important;
+}
+#rd.b134-reader-active[data-rt="green"] #rp,
+#rd.b134-reader-active[data-rt="green"] #rp .ay,
+#rd.b134-reader-active[data-rt="green"] #rp .bsm,
+#rd.b134-reader-active[data-rt="green"] #rp .msh-running-head,
+#rd.b137-focus-reading[data-rt="green"] #rp,
+#rd.b137-focus-reading[data-rt="green"] #rp .ay,
+#rd.b137-focus-reading[data-rt="green"] #rp .bsm,
+#rd.b137-focus-reading[data-rt="green"] #rp .msh-running-head{
+  color:#12301f!important;-webkit-text-fill-color:#12301f!important;
+}
+#rd.b134-reader-active[data-rt="night"] #rp,
+#rd.b134-reader-active[data-rt="night"] #rp .ay,
+#rd.b134-reader-active[data-rt="night"] #rp .bsm,
+#rd.b134-reader-active[data-rt="night"] #rp .msh-running-head,
+#rd.b137-focus-reading[data-rt="night"] #rp,
+#rd.b137-focus-reading[data-rt="night"] #rp .ay,
+#rd.b137-focus-reading[data-rt="night"] #rp .bsm,
+#rd.b137-focus-reading[data-rt="night"] #rp .msh-running-head{
+  color:#e9e2cc!important;-webkit-text-fill-color:#e9e2cc!important;
+}
+#rd.b134-reader-active[data-rt="black"] #rp,
+#rd.b134-reader-active[data-rt="black"] #rp .ay,
+#rd.b134-reader-active[data-rt="black"] #rp .bsm,
+#rd.b134-reader-active[data-rt="black"] #rp .msh-running-head,
+#rd.b137-focus-reading[data-rt="black"] #rp,
+#rd.b137-focus-reading[data-rt="black"] #rp .ay,
+#rd.b137-focus-reading[data-rt="black"] #rp .bsm,
+#rd.b137-focus-reading[data-rt="black"] #rp .msh-running-head{
+  color:#d8d2bd!important;-webkit-text-fill-color:#d8d2bd!important;
+}
+#rd.b134-reader-active[data-rt="sepia"] #rp .ae,
+#rd.b137-focus-reading[data-rt="sepia"] #rp .ae{color:#754c13!important;-webkit-text-fill-color:#754c13!important;background:#ead8ad!important}
+#rd.b134-reader-active[data-rt="green"] #rp .ae,
+#rd.b137-focus-reading[data-rt="green"] #rp .ae{color:#1f6345!important;-webkit-text-fill-color:#1f6345!important;background:#d9e8d5!important;border-color:#6c9b76!important}
+#rd.b134-reader-active[data-rt="night"] #rp .ae,
+#rd.b137-focus-reading[data-rt="night"] #rp .ae{color:#f0d080!important;-webkit-text-fill-color:#f0d080!important;background:#2a332d!important;border-color:#8d7433!important}
+#rd.b134-reader-active[data-rt="black"] #rp .ae,
+#rd.b137-focus-reading[data-rt="black"] #rp .ae{color:#e8c66d!important;-webkit-text-fill-color:#e8c66d!important;background:#151515!important;border-color:#806629!important}
+/* No transparent page-transition frame: the Quran never fades to nearly invisible while rendering. */
+#rd.b134-reader-active #rp.flip,
+#rd.b137-focus-reading #rp.flip{
+  animation:none!important;
+  opacity:1!important;
+  transform:none!important;
+}
+#rd.b134-reader-active #rp .ay *,
+#rd.b137-focus-reading #rp .ay *{
+  opacity:1!important;
+  mix-blend-mode:normal!important;
+  filter:none!important;
+  text-shadow:none!important;
+}
