@@ -37,7 +37,7 @@ jobs:
       - name: Download verified Build 135 source artifact
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build136-source
+          name: rafiq-almuslim-build135-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: 52051911097
@@ -46,12 +46,12 @@ jobs:
       - name: Extract verified Build 135 source
         run: |
           set -euo pipefail
-          SOURCE_ZIP=$(find "$RUNNER_TEMP/build134-source-artifact" -type f -name 'app2_build136_reader_back.zip' -print -quit)
+          SOURCE_ZIP=$(find "$RUNNER_TEMP/build135-source-artifact" -type f -name 'app2_build135_mushaf_premium.zip' -print -quit)
           test -n "$SOURCE_ZIP"
           unzip -t "$SOURCE_ZIP"
           mkdir -p project136
-          unzip -q "$SOURCE_ZIP" -d project135
-          PACKAGE_JSON=$(find project135 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
+          unzip -q "$SOURCE_ZIP" -d project136
+          PACKAGE_JSON=$(find project136 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
           test -n "$PACKAGE_JSON"
           PROJECT_DIR="$GITHUB_WORKSPACE/$(dirname "$PACKAGE_JSON")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
@@ -86,7 +86,7 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
-          zip -qr "$GITHUB_WORKSPACE/app2_build135_mushaf_premium.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+          zip -qr "$GITHUB_WORKSPACE/app2_build136_reader_back.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
           echo "Build 136 source archive is ready as a workflow artifact."
 
       - name: Generate and patch the Android project
@@ -248,7 +248,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build136-play-store-aab
-          path: rafiq-almuslim-2-build135.aab
+          path: rafiq-almuslim-2-build136.aab
           if-no-files-found: error
           retention-days: 30
 
@@ -256,14 +256,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build136-test-apk
-          path: rafiq-almuslim-2-build135-test.apk
+          path: rafiq-almuslim-2-build136-test.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Upload Build 136 source artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-build135-source
+          name: rafiq-almuslim-build136-source
           path: app2_build136_reader_back.zip
           if-no-files-found: error
           retention-days: 30
