@@ -40,7 +40,7 @@ jobs:
       - name: Download verified Build 133 source artifact
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build134-source
+          name: rafiq-almuslim-build133-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: 52048674771
@@ -49,7 +49,7 @@ jobs:
       - name: Extract verified Build 133 source
         run: |
           set -euo pipefail
-          SOURCE_ZIP=$(find "$RUNNER_TEMP/build133-source-artifact" -type f -name 'app2_build134_fullscreen_qibla.zip' -print -quit)
+          SOURCE_ZIP=$(find "$RUNNER_TEMP/build133-source-artifact" -type f -name 'app2_build133_ui_polish.zip' -print -quit)
           test -n "$SOURCE_ZIP"
           unzip -t "$SOURCE_ZIP"
           mkdir -p project134
@@ -86,7 +86,7 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
-          zip -qr "$GITHUB_WORKSPACE/app2_build133_ui_polish.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+          zip -qr "$GITHUB_WORKSPACE/app2_build134_fullscreen_qibla.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
           echo "Build 134 source archive is ready as a workflow artifact."
 
       - name: Generate and patch the Android project
