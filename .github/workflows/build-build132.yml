@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - review/build132-quran-assistant
+      - review/build132-khatma-search
     paths:
       - .github/workflows/build-build132.yml
       - apply-build132-enhancements.py
@@ -34,7 +34,7 @@ jobs:
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
-      - name: Extract verified Build 130 source
+      - name: Extract verified Build 131 source
         run: |
           set -euo pipefail
           unzip -t app2_build131_quran_assistant.zip
