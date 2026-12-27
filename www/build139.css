@@ -1,0 +1,19 @@
+/* Build 139 — immersive reader mode is never allowed to reveal the hidden Mushaf at app startup. */
+#rd.b137-focus-reading:not(.b134-reader-active){
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+#rd.b134-reader-active.b137-focus-reading{
+  display:flex!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
+#rd:not(.b134-reader-active){pointer-events:none!important}
+#rd.b134-reader-active{pointer-events:auto!important}
+#rd.b134-reader-active #rp{animation:build139-reader-enter .16s ease-out both}
+@keyframes build139-reader-enter{
+  from{opacity:.94;transform:translateY(3px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){#rd.b134-reader-active #rp{animation:none!important}}
