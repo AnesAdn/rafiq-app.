@@ -54,6 +54,7 @@ jobs:
           HAFS_BEFORE=$(sha256sum www/quran-data.js | cut -d' ' -f1)
           WARSH_BEFORE=$(sha256sum www/warsh-data.js | cut -d' ' -f1)
           python3 "$GITHUB_WORKSPACE/apply-build131-quran-assistant.py" "$PROJECT_DIR"
+          cp "$GITHUB_WORKSPACE/scripts/test-build131-quran-assistant.js" "$PROJECT_DIR/scripts/test-build131-quran-assistant.js"
           test "$HAFS_BEFORE" = "$(sha256sum www/quran-data.js | cut -d' ' -f1)"
           test "$WARSH_BEFORE" = "$(sha256sum www/warsh-data.js | cut -d' ' -f1)"
           echo "Quran Hafs and Warsh source hashes are unchanged."
