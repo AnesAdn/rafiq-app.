@@ -39,7 +39,7 @@ jobs:
       - name: Download verified Build 136 source artifact
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build137-source
+          name: rafiq-almuslim-build136-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: 52054366440
@@ -261,7 +261,7 @@ jobs:
       - name: Upload Build 137 source artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-build136-source
+          name: rafiq-almuslim-build137-source
           path: app2_build137_reader_focus_zoom.zip
           if-no-files-found: error
           retention-days: 30
