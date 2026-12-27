@@ -8,6 +8,7 @@ on:
     paths:
       - .github/workflows/build-build130.yml
       - apply-build130-mushaf-zakat.py.gz.b64
+      - apply-build130-suite.py
 
 permissions:
   contents: write
@@ -45,7 +46,7 @@ jobs:
           PROJECT_DIR="$GITHUB_WORKSPACE/$(dirname "$PACKAGE_JSON")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Apply Build 130 Mushaf and Zakat changes
+      - name: Apply Build 130 Mushaf, Zakat and stability-first UX improvements
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
@@ -67,6 +68,7 @@ jobs:
           assert Path("www/build130.css").is_file()
           print("Build 130 source applied; Hafs and Warsh Quran data hashes remained unchanged.")
           PY
+          python3 "$GITHUB_WORKSPACE/apply-build130-suite.py" "$PROJECT_DIR"
 
       - name: Install dependencies and run all regression tests
         working-directory: ${{ env.PROJECT_DIR }}
