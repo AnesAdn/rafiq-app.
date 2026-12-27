@@ -8,6 +8,9 @@ on:
     paths:
       - .github/workflows/build-build134.yml
       - apply-build134-enhancements.py
+      - www/build134.js
+      - www/build134.css
+      - scripts/test-build134-fullscreen-qibla.js
 
 permissions:
   contents: write
@@ -233,7 +236,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build134-play-store-aab
-          path: rafiq-almuslim-2-build133.aab
+          path: rafiq-almuslim-2-build134.aab
           if-no-files-found: error
           retention-days: 30
 
@@ -241,14 +244,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build134-test-apk
-          path: rafiq-almuslim-2-build133-test.apk
+          path: rafiq-almuslim-2-build134-test.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Upload Build 134 source artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-build133-source
-          path: app2_build133_ui_polish.zip
+          name: rafiq-almuslim-build134-source
+          path: app2_build134_fullscreen_qibla.zip
           if-no-files-found: error
           retention-days: 30
