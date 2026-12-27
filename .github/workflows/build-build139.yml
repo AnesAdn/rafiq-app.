@@ -10,8 +10,6 @@ on:
       - apply-build139-reader-startup.py
       - www/build139.css
       - scripts/test-build139-reader-startup.js
-      - ci/build139-patch.zip.b64
-      - ci/build139-patch.zip.b64
 
 permissions:
   contents: write
