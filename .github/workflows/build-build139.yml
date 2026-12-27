@@ -88,7 +88,7 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
-          zip -qr "$GITHUB_WORKSPACE/app2_build138_mushaf_contrast.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+          zip -qr "$GITHUB_WORKSPACE/app2_build139_reader_startup.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
           echo "Build 139 source archive is ready as a workflow artifact."
 
       - name: Generate and patch the Android project
