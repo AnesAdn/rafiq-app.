@@ -39,8 +39,8 @@ jobs:
           set -euo pipefail
           unzip -t app2_build132_quran_assistant.zip
           mkdir -p project133
-          unzip -q app2_build131_quran_assistant.zip -d project132
-          PACKAGE_JSON=$(find project132 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
+          unzip -q app2_build132_quran_assistant.zip -d project133
+          PACKAGE_JSON=$(find project133 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
           test -n "$PACKAGE_JSON"
           PROJECT_DIR="$GITHUB_WORKSPACE/$(dirname "$PACKAGE_JSON")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
