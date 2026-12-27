@@ -42,7 +42,7 @@ jobs:
           unzip -q app2_build129_adhkar_heads_up_reminders.zip -d project130
           PACKAGE_JSON=$(find project130 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
           test -n "$PACKAGE_JSON"
-          PROJECT_DIR=$(dirname "$PACKAGE_JSON")
+          PROJECT_DIR="$GITHUB_WORKSPACE/$(dirname "$PACKAGE_JSON")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Apply Build 130 Mushaf and Zakat changes
