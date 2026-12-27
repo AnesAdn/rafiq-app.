@@ -39,21 +39,21 @@ jobs:
       - name: Download verified Build 139 source artifact
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build140-source
+          name: rafiq-almuslim-build139-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          run-id: 52057398819
+          run-id: 52127714781
           path: ${{ runner.temp }}/build139-source-artifact
 
       - name: Extract verified Build 139 source
         run: |
           set -euo pipefail
-          SOURCE_ZIP=$(find "$RUNNER_TEMP/build138-source-artifact" -type f -name 'app2_build140_smooth_reader.zip' -print -quit)
+          SOURCE_ZIP=$(find "$RUNNER_TEMP/build139-source-artifact" -type f -name 'app2_build139_reader_startup.zip' -print -quit)
           test -n "$SOURCE_ZIP"
           unzip -t "$SOURCE_ZIP"
           mkdir -p project140
-          unzip -q "$SOURCE_ZIP" -d project139
-          PACKAGE_JSON=$(find project139 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
+          unzip -q "$SOURCE_ZIP" -d project140
+          PACKAGE_JSON=$(find project140 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
           test -n "$PACKAGE_JSON"
           PROJECT_DIR="$GITHUB_WORKSPACE/$(dirname "$PACKAGE_JSON")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
@@ -88,7 +88,7 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
-          zip -qr "$GITHUB_WORKSPACE/app2_build139_reader_startup.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+          zip -qr "$GITHUB_WORKSPACE/app2_build140_smooth_reader.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
           echo "Build 140 source archive is ready as a workflow artifact."
 
       - name: Generate and patch the Android project
@@ -265,7 +265,7 @@ jobs:
       - name: Upload Build 140 source artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-build139-source
+          name: rafiq-almuslim-build140-source
           path: app2_build140_smooth_reader.zip
           if-no-files-found: error
           retention-days: 30
