@@ -7,7 +7,7 @@ const html=read("www/index.html"),suite=read("www/build130-suite.js"),css=read("
 if(pkg.release?.androidVersionCode!==131)fail("release versionCode must be 131");
 for(const token of ['id="rdtopic"','data-m="t"','id="rtopq"','id="rtopr"','data-topic=','data-b131-topics="1"','href="build131.css"'])if(!html.includes(token))fail("missing UI feature "+token);
 for(const token of ['function topicSearch(raw)','var TOPICS=','panel("t")','window.__rafiqOpenReaderPanel=function(mode)'])if(!html.includes(token))fail("missing local topic engine "+token);
-if(!suite.includes('b131Topics')||!suite.includes('window.__rafiqOpenReaderPanel("t")'))fail("home assistant shortcut is not wired");
+if(!suite.includes("b.dataset.b131Topics")||!suite.includes("if(openTopics)")||!suite.includes('window.__rafiqOpenReaderPanel("t")'))fail("home assistant shortcut is not wired");
 if(!css.includes('.b131-topic-result')||!css.includes('.b131-topic-chips'))fail("topic UI styles missing");
 const match=html.match(/var TOPICS=(\[[\s\S]*?\]);\n function topicSearch/);
 if(!match)fail("topic definitions could not be extracted");
