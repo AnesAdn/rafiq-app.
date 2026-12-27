@@ -48,12 +48,12 @@ jobs:
       - name: Extract verified Build 138 source
         run: |
           set -euo pipefail
-          SOURCE_ZIP=$(find "$RUNNER_TEMP/build137-source-artifact" -type f -name 'app2_build139_reader_startup.zip' -print -quit)
+          SOURCE_ZIP=$(find "$RUNNER_TEMP/build138-source-artifact" -type f -name 'app2_build138_mushaf_contrast.zip' -print -quit)
           test -n "$SOURCE_ZIP"
           unzip -t "$SOURCE_ZIP"
           mkdir -p project139
-          unzip -q "$SOURCE_ZIP" -d project138
-          PACKAGE_JSON=$(find project138 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
+          unzip -q "$SOURCE_ZIP" -d project139
+          PACKAGE_JSON=$(find project139 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
           test -n "$PACKAGE_JSON"
           PROJECT_DIR="$GITHUB_WORKSPACE/$(dirname "$PACKAGE_JSON")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
