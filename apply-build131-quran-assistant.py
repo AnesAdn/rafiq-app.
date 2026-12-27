@@ -59,7 +59,12 @@ html.write_text(s,encoding="utf-8")
 suite=root/"www/build130-suite.js"; js=suite.read_text(encoding="utf-8")
 old="window.setTimeout(function(){var e=target?$(target):null;if(e&&e.scrollIntoView){try{e.scrollIntoView({behavior:cfg.motion?'auto':'smooth',block:'start'})}catch(_){e.scrollIntoView(true)}}},180);"
 if js.count(old)!=1: raise SystemExit("home shortcut jump insertion point mismatch")
-js=js.replace(old,old+"if(b.dataset.b131Topics==='1')window.setTimeout(function(){if(window.__rafiqOpenReaderPanel)window.__rafiqOpenReaderPanel(\"t\")},260);",1)
+if js.count("function jump(view,target){")!=1: raise SystemExit("jump signature insertion point mismatch")
+js=js.replace("function jump(view,target){","function jump(view,target,openTopics){",1)
+js=js.replace(old,old+"if(openTopics)window.setTimeout(function(){if(window.__rafiqOpenReaderPanel)window.__rafiqOpenReaderPanel(\"t\")},260);",1)
+call_old="jump(b.dataset.b130View,b.dataset.b130Target||'')"
+if js.count(call_old)!=1: raise SystemExit("quick action handler insertion point mismatch")
+js=js.replace(call_old,"jump(b.dataset.b130View,b.dataset.b130Target||'',b.dataset.b131Topics==='1')",1)
 suite.write_text(js,encoding="utf-8")
 (root/"www/build131.css").write_text("""/* Build 131 Quran topic assistant */
 .b131-topic-intro{padding:10px 4px}.b131-topic-intro p{font-size:13px;line-height:1.7;margin:5px 0 9px}.b131-topic-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.b131-topic-chips .btn{margin:0;min-height:38px;padding:7px 10px;font-size:13px}.b131-topic-result{display:block;padding:12px 10px;margin:7px 0;border:1px solid var(--bd);border-radius:12px;cursor:pointer}.b131-topic-result .zk{white-space:normal;line-height:1.9;font-size:18px}.b131-topic-result .mut{display:block;font-size:12px;margin-top:6px}.b131-result-note{font-size:12px;line-height:1.6;margin:8px 3px}
