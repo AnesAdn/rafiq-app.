@@ -69,19 +69,12 @@ jobs:
           npm install --no-audit --no-fund
           npm run verify
 
-      - name: Archive Build 133 source on the review branch
+      - name: Archive Build 133 source as a workflow artifact
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
           zip -qr "$GITHUB_WORKSPACE/app2_build133_ui_polish.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
-          cd "$GITHUB_WORKSPACE"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app2_build133_ui_polish.zip
-          if ! git diff --cached --quiet; then
-            git commit -m "Add reviewed Build 133 UI polish source archive"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
+          echo "Build 133 source archive is ready as a workflow artifact."
 
       - name: Generate and patch the Android project
         working-directory: ${{ env.PROJECT_DIR }}
