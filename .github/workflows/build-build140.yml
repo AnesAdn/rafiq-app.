@@ -250,7 +250,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build140-play-store-aab
-          path: rafiq-almuslim-2-build139.aab
+          path: rafiq-almuslim-2-build140.aab
           if-no-files-found: error
           retention-days: 30
 
@@ -258,7 +258,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build140-test-apk
-          path: rafiq-almuslim-2-build139-test.apk
+          path: rafiq-almuslim-2-build140-test.apk
           if-no-files-found: error
           retention-days: 30
 
