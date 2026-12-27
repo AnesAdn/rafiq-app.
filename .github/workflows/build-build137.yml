@@ -39,7 +39,7 @@ jobs:
       - name: Download verified Build 136 source artifact
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build136-source
+          name: rafiq-almuslim-build137-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: 52054366440
@@ -84,7 +84,7 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
-          zip -qr "$GITHUB_WORKSPACE/app2_build136_reader_back.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+          zip -qr "$GITHUB_WORKSPACE/app2_build137_reader_focus_zoom.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
           echo "Build 137 source archive is ready as a workflow artifact."
 
       - name: Generate and patch the Android project
@@ -246,7 +246,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build137-play-store-aab
-          path: rafiq-almuslim-2-build136.aab
+          path: rafiq-almuslim-2-build137.aab
           if-no-files-found: error
           retention-days: 30
 
@@ -254,7 +254,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build137-test-apk
-          path: rafiq-almuslim-2-build136-test.apk
+          path: rafiq-almuslim-2-build137-test.apk
           if-no-files-found: error
           retention-days: 30
 
