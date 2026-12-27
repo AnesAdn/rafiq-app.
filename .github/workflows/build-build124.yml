@@ -1,4 +1,4 @@
-name: Build 127 - Google account chooser recovery and adhan stability
+name: Build 128 - adhkar stability, Algeria communes and Google OAuth
 
 on:
   workflow_dispatch:
@@ -10,12 +10,13 @@ on:
       - apply-build125-google-fix.py
       - apply-build126-google-fix.py
       - apply-build127-google-account-fix.py
+      - apply-build128-fixes.py.gz.b64
 
 permissions:
   contents: write
 
 jobs:
-  build-127:
+  build-128:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -218,6 +219,14 @@ jobs:
           npm install --no-audit --no-fund
           npm run verify
 
+      - name: Apply Build 128 fixes and bundle the full Algeria directory
+        run: |
+          set -euo pipefail
+          base64 -d apply-build128-fixes.py.gz.b64 | gzip -dc > "$RUNNER_TEMP/apply-build128-fixes.py"
+          python3 "$RUNNER_TEMP/apply-build128-fixes.py" "$PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          npm run verify
+
       - name: Generate and validate Hafs Quran data
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
@@ -327,11 +336,11 @@ jobs:
           test -f android/app/proguard-rules.pro
           echo "Build 125 configuration: R8 and resource shrinking disabled by the Gradle release init script."
 
-      - name: Archive Build 127 source on review branch
+      - name: Archive Build 128 source on review branch
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -euo pipefail
-          zip -qr "$GITHUB_WORKSPACE/app2_build127_google_account_fix.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+          zip -qr "$GITHUB_WORKSPACE/app2_build128_adhkar_locations_fix.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -402,7 +411,7 @@ jobs:
           # helper classes even when the corresponding feature is unused. Do not
           # reject a valid release solely because those dependency classes exist.
 
-          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build127.aab"
+          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build128.aab"
           cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build127-test.apk"
           
 
@@ -413,17 +422,17 @@ jobs:
           path: rafiq-almuslim-2-build127.aab
           if-no-files-found: error
           retention-days: 30
-      - name: Upload installable Build 127 APK
+      - name: Upload installable Build 128 APK
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build127-test-apk
           path: rafiq-almuslim-2-build127-test.apk
           if-no-files-found: error
           retention-days: 30
-      - name: Upload Build 127 source
+      - name: Upload Build 128 source
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-build127-source
+          name: rafiq-almuslim-build128-source
           path: app2_build127_google_account_fix.zip
           if-no-files-found: error
           retention-days: 30
