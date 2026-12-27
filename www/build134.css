@@ -1,0 +1,85 @@
+/* Build 134 — edge-to-edge reading and stable, informative Qibla compass. */
+#rd.b134-reader-active{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;
+  overflow:hidden!important;overscroll-behavior:contain!important;box-sizing:border-box!important;
+  padding:env(safe-area-inset-top,0px) 0 0!important;margin:0!important;
+}
+#rd.b134-reader-active #rdh{
+  position:relative!important;top:auto!important;z-index:24!important;flex:0 0 auto!important;
+  max-height:29dvh!important;overflow-y:auto!important;overflow-x:hidden!important;
+  padding:6px 8px 7px!important;box-sizing:border-box!important;
+  background:color-mix(in srgb,var(--pg1) 97%,transparent)!important;
+}
+#rd.b134-reader-active #rdh .rdr{gap:5px!important;padding:1px 1px 6px!important}
+#rd.b134-reader-active #rdh .rdr .btn{min-height:36px!important;padding:6px 9px!important;font-size:11px!important}
+#rd.b134-reader-active #rdx{
+  position:sticky!important;right:0!important;z-index:3!important;
+  background:var(--pga)!important;color:#fff!important;border-color:var(--pga)!important;
+  font-weight:900!important;box-shadow:0 2px 8px rgba(0,0,0,.16)!important;
+}
+#rd.b134-reader-active #rdt{font-size:11px!important;padding:2px 3px!important}
+#rd.b134-reader-active .rthm{gap:7px!important;padding:3px 0!important}
+#rd.b134-reader-active .rthm i{width:22px;height:22px}
+#rd.b134-reader-active .b133-reader-ribbon{margin:4px auto 0!important;padding:5px 8px!important;border-radius:9px!important}
+#rd.b134-reader-active .b133-reader-ribbon-top{font-size:9px!important;gap:6px!important}
+#rd.b134-reader-active .b133-reader-ribbon-top b,#rd.b134-reader-active .b133-reader-ribbon-top small{font-size:9px!important}
+#rd.b134-reader-active #rpn{
+  flex:0 1 auto!important;max-height:26dvh!important;overflow:auto!important;
+  overscroll-behavior:contain!important;padding:0 8px!important;box-sizing:border-box!important;
+}
+#rd.b134-reader-active #rp{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
+  margin:0!important;padding:clamp(18px,3.3vh,32px) clamp(17px,5vw,46px) 52px!important;
+  border-radius:0!important;border-inline:0!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pgb) 68%,transparent)!important;
+  overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;line-height:2.28!important;text-align:justify!important;
+  font-size:clamp(22px,5.3vw,32px)!important;scrollbar-width:thin!important;
+}
+#rd.b134-reader-active[data-layout="comfortable"] #rp{
+  background:var(--pg1)!important;color:var(--pgt)!important;
+  padding:20px clamp(16px,5vw,42px) 48px!important;line-height:2.15!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pgb) 30%,transparent)!important;
+}
+#rd.b134-reader-active #rp .msh-running-head{font-size:11px!important;padding-bottom:8px!important;margin-bottom:12px!important}
+#rd.b134-reader-active #rp .sbn{margin:12px 0 9px!important;padding:10px 8px!important}
+#rd.b134-reader-active #rdn{
+  position:relative!important;inset:auto!important;z-index:30!important;flex:0 0 auto!important;
+  display:flex!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;
+  justify-content:center!important;gap:7px!important;margin:0!important;padding:7px 9px calc(7px + env(safe-area-inset-bottom,0px))!important;
+  border:0!important;border-top:1px solid var(--pgb)!important;border-radius:0!important;
+  background:color-mix(in srgb,var(--pg1) 97%,transparent)!important;
+  box-shadow:0 -5px 16px rgba(0,0,0,.10)!important;backdrop-filter:blur(12px)
+}
+#rd.b134-reader-active #rdn .btn{min-height:40px!important;padding:7px 11px!important;margin:0!important;font-size:11px!important}
+#rd.b134-reader-active #rdn input{width:64px!important;height:40px!important;flex:0 1 64px!important;min-width:0!important}
+#rd.b134-reader-active #ract{
+  flex:0 1 auto!important;max-height:23dvh!important;overflow:auto!important;
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
+  margin:0!important;border-radius:0!important;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))!important;
+}
+#rd.b134-reader-active #rp::after{bottom:9px!important;min-width:30px;height:30px;font-size:12px}
+.b134-qibla-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 2px}
+.b134-qibla-metrics>div{min-width:0;display:flex;flex-direction:column;gap:4px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--ac) 22%,var(--bd));border-radius:13px;background:color-mix(in srgb,var(--card) 86%,var(--ac))}
+.b134-qibla-metrics small{font-size:10px;color:var(--mut)}
+.b134-qibla-metrics b{font-size:17px;line-height:1.5;color:var(--ac);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.b134-qibla-metrics .b134-qibla-turn{grid-column:1/-1;text-align:center;background:color-mix(in srgb,var(--ac) 9%,var(--card))}
+.b134-qibla-metrics .b134-qibla-turn b{font-size:14px}
+.b134-qibla-metrics .is-aligned{color:#16835a!important}
+#b133-qibla-card .b133-compass-frame{width:min(78vw,290px)!important;box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--card) 75%,transparent),0 16px 40px rgba(0,0,0,.16)!important}
+#b133-qibla-card #qd{font-size:11px!important;line-height:1.7!important}
+#b133-qibla-card #qc{min-height:48px!important;font-size:13px!important}
+@media(max-height:680px){
+ #rd.b134-reader-active #rdh{max-height:23dvh!important}
+ #rd.b134-reader-active #rdh .rthm{display:none!important}
+ #rd.b134-reader-active .b133-reader-ribbon{margin-top:2px!important}
+ #rd.b134-reader-active #rp{line-height:2.05!important;padding-top:12px!important}
+}
+@media(max-width:380px){
+ #rd.b134-reader-active #rdn{gap:5px!important;padding-inline:5px!important}
+ #rd.b134-reader-active #rdn .btn{padding-inline:8px!important;font-size:10px!important}
+ .b134-qibla-metrics>div{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){#rd.b134-reader-active *,#b133-qibla-card #qa,#b133-qibla-card #qdial{scroll-behavior:auto!important;transition:none!important}}
