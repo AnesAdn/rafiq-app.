@@ -7,7 +7,9 @@ on:
       - review/build139-reader-startup
     paths:
       - .github/workflows/build-build139.yml
-      - ci/build139-patch.zip.b64
+      - apply-build139-reader-startup.py
+      - www/build139.css
+      - scripts/test-build139-reader-startup.js
       - ci/build139-patch.zip.b64
       - ci/build139-patch.zip.b64
 
@@ -66,13 +68,9 @@ jobs:
           test -s www/warsh-data.js
           HAFS_BEFORE=$(sha256sum www/quran-data.js | cut -d' ' -f1)
           WARSH_BEFORE=$(sha256sum www/warsh-data.js | cut -d' ' -f1)
-          base64 --decode "$GITHUB_WORKSPACE/ci/build139-patch.zip.b64" > "$RUNNER_TEMP/build139-patch.zip"
-          unzip -t "$RUNNER_TEMP/build139-patch.zip"
-          mkdir -p "$RUNNER_TEMP/build139-patch"
-          unzip -q "$RUNNER_TEMP/build139-patch.zip" -d "$RUNNER_TEMP/build139-patch"
-          python3 "$RUNNER_TEMP/build139-patch/apply-build139-reader-startup.py" "$PROJECT_DIR"
-          cp "$RUNNER_TEMP/build139-patch/build139.css" "$PROJECT_DIR/www/build139.css"
-          cp "$RUNNER_TEMP/build139-patch/test-build139-reader-startup.js" "$PROJECT_DIR/scripts/test-build139-reader-startup.js"
+          python3 "$GITHUB_WORKSPACE/apply-build139-reader-startup.py" "$PROJECT_DIR"
+          cp "$GITHUB_WORKSPACE/www/build139.css" "$PROJECT_DIR/www/build139.css"
+          cp "$GITHUB_WORKSPACE/scripts/test-build139-reader-startup.js" "$PROJECT_DIR/scripts/test-build139-reader-startup.js"
           test "$HAFS_BEFORE" = "$(sha256sum www/quran-data.js | cut -d' ' -f1)"
           test "$WARSH_BEFORE" = "$(sha256sum www/warsh-data.js | cut -d' ' -f1)"
           echo "Hafs and Warsh Quran data hashes are unchanged."
