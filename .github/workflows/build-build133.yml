@@ -7,7 +7,7 @@ on:
       - review/build133-ui-polish
     paths:
       - .github/workflows/build-build133.yml
-      - ci/build133-bundle.zip
+      - ci/build133-bundle.zip.gz.b64
 
 permissions:
   contents: write
@@ -53,9 +53,10 @@ jobs:
           test -s www/warsh-data.js
           HAFS_BEFORE=$(sha256sum www/quran-data.js | cut -d' ' -f1)
           WARSH_BEFORE=$(sha256sum www/warsh-data.js | cut -d' ' -f1)
-          unzip -t "$GITHUB_WORKSPACE/ci/build133-bundle.zip"
+          base64 --decode "$GITHUB_WORKSPACE/ci/build133-bundle.zip.gz.b64" | gzip --decompress > "$RUNNER_TEMP/build133-bundle.zip"
+          unzip -t "$RUNNER_TEMP/build133-bundle.zip"
           mkdir -p "$RUNNER_TEMP/build133-patch"
-          unzip -q "$GITHUB_WORKSPACE/ci/build133-bundle.zip" -d "$RUNNER_TEMP/build133-patch"
+          unzip -q "$RUNNER_TEMP/build133-bundle.zip" -d "$RUNNER_TEMP/build133-patch"
           python3 "$RUNNER_TEMP/build133-patch/apply-build133-ui-polish.py" "$PROJECT_DIR" "$RUNNER_TEMP/build133-patch"
           test "$HAFS_BEFORE" = "$(sha256sum www/quran-data.js | cut -d' ' -f1)"
           test "$WARSH_BEFORE" = "$(sha256sum www/warsh-data.js | cut -d' ' -f1)"
