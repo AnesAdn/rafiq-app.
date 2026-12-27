@@ -69,7 +69,7 @@ for p in scripts.glob('*.js'):
     if updated!=source:
         p.write_text(updated,encoding='utf-8')
 
-# Update the older Build134 contract to recognise the safe explicit open/close sequence.
+# Update older release contracts to recognise the new safe reader lifecycle.
 legacy_test=scripts/'test-build134-fullscreen-qibla.js'
 legacy=legacy_test.read_text(encoding='utf-8')
 legacy_open='rd.classList.add("b134-reader-active");rd.style.display="flex"'
@@ -85,5 +85,15 @@ if legacy_close in legacy:
 elif legacy_close_new not in legacy:
     raise SystemExit('Build134 close-contract assertion anchor missing')
 legacy_test.write_text(legacy,encoding='utf-8')
+
+focus_test=scripts/'test-build137-reader-focus-zoom.js'
+focus_source=focus_test.read_text(encoding='utf-8')
+focus_old='rd.classList.toggle("b137-focus-reading",focus)'
+focus_new='rd.classList.toggle("b137-focus-reading",active&&focus)'
+if focus_old in focus_source:
+    focus_source=focus_source.replace(focus_old,focus_new,1)
+elif focus_new not in focus_source:
+    raise SystemExit('Build137 focus-contract assertion anchor missing')
+focus_test.write_text(focus_source,encoding='utf-8')
 
 print('Build139 startup reader guard applied; preferred reader layout remains saved but inactive until explicit open.')
