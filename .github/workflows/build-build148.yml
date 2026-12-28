@@ -53,10 +53,16 @@ jobs:
           from pathlib import Path
           import json, re
           def replace_once(file, old, new):
-              p=Path(file); s=p.read_text(encoding='utf-8')
-              n=s.count(old)
+              # Inline workflow indentation adds ten spaces to continuation lines
+              # inside triple-quoted snippets. Remove that wrapper before matching.
+              def normalize(value):
+                  lines = value.splitlines()
+                  return "\n".join([lines[0]] + [line[10:] if line.startswith("          ") else line for line in lines[1:]])
+              old, new = normalize(old), normalize(new)
+              p=Path(file); current=p.read_text(encoding='utf-8')
+              n=current.count(old)
               if n != 1: raise SystemExit(f'{file}: expected exactly one replacement, found {n}')
-              p.write_text(s.replace(old,new,1),encoding='utf-8')
+              p.write_text(current.replace(old,new,1),encoding='utf-8')
 
           # Display the requested developer name in the app's About card.
           replace_once('www/v8.js',
