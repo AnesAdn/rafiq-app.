@@ -29,6 +29,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      # Re-run after correcting the lifecycle regex validation.
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
