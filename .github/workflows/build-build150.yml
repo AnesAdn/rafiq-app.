@@ -53,7 +53,7 @@ jobs:
           test "$HAFS" = "1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f"
           test "$WARSH" = "1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf"
           # Reassemble byte-verified 125-character parts before decoding.
-          cat "$GITHUB_WORKSPACE"/ci/build150.patch.seg00.part*.b64 "$GITHUB_WORKSPACE"/ci/build150.patch.seg0[1-6].b64 > "$RUNNER_TEMP/build150.b64"
+          cat "$GITHUB_WORKSPACE"/ci/build150.patch.seg00.b64 "$GITHUB_WORKSPACE"/ci/build150.patch.seg0[1-6].b64 > "$RUNNER_TEMP/build150.b64"
           test "$(wc -c < "$RUNNER_TEMP/build150.b64")" -eq 18004
           base64 -d "$RUNNER_TEMP/build150.b64" > "$RUNNER_TEMP/build150.gz"
           gzip -t "$RUNNER_TEMP/build150.gz"
