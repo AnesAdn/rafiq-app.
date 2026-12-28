@@ -7,7 +7,7 @@ on:
       - review/build153-menu-stability-performance
     paths:
       - .github/workflows/build-build153.yml
-      - ci/build152.patch.part*.b64
+      - scripts/apply-build153.py
 
 permissions:
   actions: read
@@ -41,7 +41,7 @@ jobs:
       - name: Apply Build 153 menu stability and performance corrections
         run: |
           set -euo pipefail
-          ZIP=$(find "$RUNNER_TEMP/build152" -name 'app2_build152_accurate_shortcuts.zip' -print -quit)
+          ZIP=$(find "$RUNNER_TEMP/build152" -name 'app2_build153_menu_stability.zip' -print -quit)
           test -n "$ZIP"
           mkdir "$RUNNER_TEMP/source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
@@ -58,7 +58,7 @@ jobs:
           node --check www/v8.js
           node --check www/v9.js
           node scripts/test-build150-shortcuts.js
-          node scripts/test-build153-quality.js
+          node scripts/test-build151-quality.js
           node scripts/test-build152-navigation-design.js
           node scripts/test-build153-menu-stability.js
           node scripts/test-build149-mushaf.js
@@ -71,9 +71,9 @@ jobs:
           npm install --no-audit --no-fund
           npm run verify
 
-      - name: Archive Build 152 source
+      - name: Archive Build 153 source
         working-directory: ${{ env.PROJECT }}
-        run: zip -qr "$GITHUB_WORKSPACE/app2_build152_accurate_shortcuts.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' '*/__pycache__/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+        run: zip -qr "$GITHUB_WORKSPACE/app2_build153_menu_stability.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' '*/__pycache__/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
 
       - name: Generate Android project and apply native patches
         working-directory: ${{ env.PROJECT }}
@@ -168,24 +168,24 @@ jobs:
           AAB_SHA1=$(keytool -printcert -jarfile "$AAB" | sed -nE 's/.*SHA1: ([[:xdigit:]:]+).*/\1/p' | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
           EXPECTED=83EE343547EBDCE046A9957B1D2258243B4361AA
           test "$APK_SHA1" = "$EXPECTED" && test "$AAB_SHA1" = "$EXPECTED"
-          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build152.aab"
-          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build152-test.apk"
+          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build153.aab"
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build153-test.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-2-build152-play-store-aab
-          path: rafiq-almuslim-2-build152.aab
+          name: rafiq-almuslim-2-build153-play-store-aab
+          path: rafiq-almuslim-2-build153.aab
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-2-build152-test-apk
-          path: rafiq-almuslim-2-build152-test.apk
+          name: rafiq-almuslim-2-build153-test-apk
+          path: rafiq-almuslim-2-build153-test.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-build152-source
-          path: app2_build152_accurate_shortcuts.zip
+          name: rafiq-almuslim-build153-source
+          path: app2_build153_menu_stability.zip
           if-no-files-found: error
           retention-days: 30
