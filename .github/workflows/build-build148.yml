@@ -332,7 +332,7 @@ jobs:
           const css = read('www/build148.css');
           if (!css.includes('.b148-offline-library-tools') || !css.includes('#b148-offline-clear:disabled')) fail('offline library styles are incomplete');
           const offline = read('www/build146.js');
-          for (const token of ['b148-offline-storage', 'b148-offline-clear', 'function clearAllDownloads()', 'id === "full|" + entry.surah + "|offline|" + entry.key', "'|offline|' + item.entry.key", 'RafiqNetworkStatus', 'size < 8192', 'أبقينا بياناته في القائمة', 'أبقينا الملفات المتبقية في القائمة']) {
+          for (const token of ['b148-offline-storage', 'b148-offline-clear', 'function clearAllDownloads()', "id === 'full|' + entry.surah + '|offline|' + entry.key", "'|offline|' + item.entry.key", 'RafiqNetworkStatus', 'size < 8192', 'أبقينا بياناته في القائمة', 'أبقينا الملفات المتبقية في القائمة']) {
             if (!offline.includes(token)) fail('offline manager hardening is missing: ' + token);
           }
           const reader = read('www/v23.js');
