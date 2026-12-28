@@ -32,7 +32,7 @@ jobs:
       - name: Download verified Build 150 source
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build151-source
+          name: rafiq-almuslim-build150-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: 52348210877
@@ -41,7 +41,7 @@ jobs:
       - name: Apply Build 151 offline and Tajweed quality patch; protect Quran datasets
         run: |
           set -euo pipefail
-          ZIP=$(find "$RUNNER_TEMP/build150" -name 'app2_build151_offline_tajweed.zip' -print -quit)
+          ZIP=$(find "$RUNNER_TEMP/build150" -name 'app2_build150_quick_navigation.zip' -print -quit)
           test -n "$ZIP"
           mkdir "$RUNNER_TEMP/source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
@@ -76,7 +76,7 @@ jobs:
 
       - name: Archive Build 151 source
         working-directory: ${{ env.PROJECT }}
-        run: zip -qr "$GITHUB_WORKSPACE/app2_build150_quick_navigation.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' '*/__pycache__/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+        run: zip -qr "$GITHUB_WORKSPACE/app2_build151_offline_tajweed.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' '*/__pycache__/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
 
       - name: Generate Android project and apply native patches
         working-directory: ${{ env.PROJECT }}
@@ -177,18 +177,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build151-play-store-aab
-          path: rafiq-almuslim-2-build150.aab
+          path: rafiq-almuslim-2-build151.aab
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build151-test-apk
-          path: rafiq-almuslim-2-build150-test.apk
+          path: rafiq-almuslim-2-build151-test.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-build150-source
-          path: app2_build150_quick_navigation.zip
+          name: rafiq-almuslim-build151-source
+          path: app2_build151_offline_tajweed.zip
           if-no-files-found: error
           retention-days: 30
