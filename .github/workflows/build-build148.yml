@@ -53,16 +53,33 @@ jobs:
           from pathlib import Path
           import json, re
           def replace_once(file, old, new):
-              # Inline workflow indentation adds ten spaces to continuation lines
-              # inside triple-quoted snippets. Remove that wrapper before matching.
-              def normalize(value):
-                  lines = value.splitlines()
-                  return "\n".join([lines[0]] + [line[10:] if line.startswith("          ") else line for line in lines[1:]])
-              old, new = normalize(old), normalize(new)
-              p=Path(file); current=p.read_text(encoding='utf-8')
-              n=current.count(old)
-              if n != 1: raise SystemExit(f'{file}: expected exactly one replacement, found {n}; target starts {old.splitlines()[0]!r}; length={len(old)}')
-              p.write_text(current.replace(old,new,1),encoding='utf-8')
+              p = Path(file)
+              source = p.read_text(encoding='utf-8')
+              old_lines = old.splitlines()
+              new_lines = new.splitlines()
+              source_lines = source.splitlines(keepends=True)
+              needle = [line.strip() for line in old_lines]
+              matches = []
+              for i in range(len(source_lines) - len(needle) + 1):
+                  candidate = [line.rstrip('\r\n').strip() for line in source_lines[i:i + len(needle)]]
+                  if candidate == needle:
+                      matches.append(i)
+              if len(matches) != 1:
+                  raise SystemExit(f'{file}: expected one normalized match, found {len(matches)}; target starts {needle[0]!r}')
+              first = matches[0]
+              last = first + len(needle)
+              source_indent = len(source_lines[first]) - len(source_lines[first].lstrip())
+              expected_indent = len(old_lines[0]) - len(old_lines[0].lstrip())
+              rebuilt = []
+              for line in new_lines:
+                  if not line.strip():
+                      rebuilt.append('')
+                  else:
+                      relative_indent = max(0, len(line) - len(line.lstrip()) - expected_indent)
+                      rebuilt.append((' ' * (source_indent + relative_indent)) + line.lstrip())
+              newline = '\n' if source_lines[last - 1].endswith('\n') else ''
+              replacement = '\n'.join(rebuilt) + newline
+              p.write_text(''.join(source_lines[:first]) + replacement + ''.join(source_lines[last:]), encoding='utf-8')
 
           # Display the requested developer name in the app's About card.
           replace_once('www/v8.js',
