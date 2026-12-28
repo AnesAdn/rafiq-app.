@@ -7,7 +7,13 @@ on:
       - review/build145-quran-wird-player
     paths:
       - .github/workflows/build-build145.yml
-      - ci/build145.patch.gz.b64
+      - ci/build145.patch.seg00.b64
+      - ci/build145.patch.seg01.b64
+      - ci/build145.patch.seg02.b64
+      - ci/build145.patch.seg03.b64
+      - ci/build145.patch.seg04.b64
+      - ci/build145.patch.seg05.b64
+      - ci/build145.patch.seg06.b64
 
 permissions:
   actions: read
@@ -59,7 +65,16 @@ jobs:
           cd "$PROJECT_DIR"
           HAFS_BEFORE=$(sha256sum www/quran-data.js | cut -d' ' -f1)
           WARSH_BEFORE=$(sha256sum www/warsh-data.js | cut -d' ' -f1)
-          base64 --decode "$GITHUB_WORKSPACE/ci/build145.patch.gz.b64" > "$RUNNER_TEMP/build145.patch.gz"
+          cat \
+            "$GITHUB_WORKSPACE/ci/build145.patch.seg00.b64" \
+            "$GITHUB_WORKSPACE/ci/build145.patch.seg01.b64" \
+            "$GITHUB_WORKSPACE/ci/build145.patch.seg02.b64" \
+            "$GITHUB_WORKSPACE/ci/build145.patch.seg03.b64" \
+            "$GITHUB_WORKSPACE/ci/build145.patch.seg04.b64" \
+            "$GITHUB_WORKSPACE/ci/build145.patch.seg05.b64" \
+            "$GITHUB_WORKSPACE/ci/build145.patch.seg06.b64" > "$RUNNER_TEMP/build145.patch.gz.b64"
+          test "$(wc -c < "$RUNNER_TEMP/build145.patch.gz.b64")" -eq 22624
+          base64 --decode "$RUNNER_TEMP/build145.patch.gz.b64" > "$RUNNER_TEMP/build145.patch.gz"
           gzip -t "$RUNNER_TEMP/build145.patch.gz"
           gzip -dc "$RUNNER_TEMP/build145.patch.gz" > "$RUNNER_TEMP/build145.patch"
           patch --batch --forward -p1 < "$RUNNER_TEMP/build145.patch"
