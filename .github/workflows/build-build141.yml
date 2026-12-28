@@ -17,6 +17,9 @@ on:
       - ci/build141.patch.seg08a.b64
       - ci/build141.patch.seg08b.b64
       - ci/build141.patch.seg09.b64
+      - apply-build141-lazy-loader.py
+      - www/build141-tajweed-lazy.js
+      - scripts/test-build141-lazy-loader.js
 
 permissions:
   contents: write
@@ -110,6 +113,10 @@ jobs:
           test "$HAFS_BEFORE" = "$(sha256sum www/quran-data.js | cut -d' ' -f1)"
           test "$WARSH_BEFORE" = "$(sha256sum www/warsh-data.js | cut -d' ' -f1)"
           echo "Build141 patch applied; Hafs and Warsh Quran text hashes are unchanged."
+          python3 "$GITHUB_WORKSPACE/apply-build141-lazy-loader.py" "$PROJECT_DIR"
+          cp "$GITHUB_WORKSPACE/www/build141-tajweed-lazy.js" "$PROJECT_DIR/www/build141-tajweed.js"
+          cp "$GITHUB_WORKSPACE/scripts/test-build141-lazy-loader.js" "$PROJECT_DIR/scripts/test-build141-lazy-loader.js"
+          node "$PROJECT_DIR/scripts/test-build141-lazy-loader.js"
 
       - name: Set up Python for build-time Tajweed analysis
         uses: actions/setup-python@v5
