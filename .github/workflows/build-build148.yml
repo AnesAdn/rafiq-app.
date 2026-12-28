@@ -57,6 +57,12 @@ jobs:
               source = p.read_text(encoding='utf-8')
               old_lines = old.splitlines()
               new_lines = new.splitlines()
+              if len(old_lines) == 1:
+                  count = source.count(old)
+                  if count != 1:
+                      raise SystemExit(f'{file}: expected one exact inline match, found {count}; target starts {old!r}')
+                  p.write_text(source.replace(old, new, 1), encoding='utf-8')
+                  return
               source_lines = source.splitlines(keepends=True)
               needle = [line.strip() for line in old_lines]
               matches = []
