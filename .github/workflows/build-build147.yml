@@ -10,7 +10,6 @@ on:
       - ci/build147.patch.seg00.b64
       - ci/build147.patch.seg01.b64
       - ci/build147.patch.seg02.b64
-      - ci/build147.patch.seg02.b64
 
 permissions:
   actions: read
@@ -29,23 +28,22 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      # Re-run after correcting the lifecycle regex validation.
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
       - name: Download Build 146 source
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build147-source
+          name: rafiq-almuslim-build146-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: 52327224368
-          path: ${{ runner.temp }}/build145
+          path: ${{ runner.temp }}/build146
 
       - name: Apply and verify Build 147 source patch
         run: |
           set -euo pipefail
-          ZIP=$(find "$RUNNER_TEMP/build146" -name 'app2_build147_tajweed_panel_fix.zip' -print -quit)
+          ZIP=$(find "$RUNNER_TEMP/build146" -name 'app2_build146_tajweed_offline_recitation.zip' -print -quit)
           test -n "$ZIP"
           mkdir "$RUNNER_TEMP/source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
