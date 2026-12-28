@@ -1,0 +1,190 @@
+name: Build 149 - Developer identity and offline recitation reliability
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - review/build149-smart-mushaf
+    paths:
+      - .github/workflows/build-build149.yml
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build-149:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Download Build 147 source
+        uses: actions/download-artifact@v4
+        with:
+          name: rafiq-almuslim-build148-source
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52336798913
+          path: ${{ runner.temp }}/build148
+
+      - name: Apply Build 149 smart Mushaf patch and protect Quran datasets
+        run: |
+          set -euo pipefail
+          ZIP=$(find "$RUNNER_TEMP/build148" -name 'app2_build148_offline_polish.zip' -print -quit)
+          test -n "$ZIP"
+          mkdir "$RUNNER_TEMP/source"
+          unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
+          PROJECT=$(dirname "$(find "$RUNNER_TEMP/source" -name package.json -not -path '*/node_modules/*' -print -quit)")
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          cd "$PROJECT"
+          HAFS=$(sha256sum www/quran-data.js | cut -d' ' -f1)
+          WARSH=$(sha256sum www/warsh-data.js | cut -d' ' -f1)
+          test "$HAFS" = "1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f"
+          test "$WARSH" = "1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf"
+          cat "$GITHUB_WORKSPACE"/ci/build149.patch.seg*.b64 > "$RUNNER_TEMP/build149.b64"
+          test "$(wc -c < "$RUNNER_TEMP/build149.b64")" -eq 25556
+          base64 -d "$RUNNER_TEMP/build149.b64" > "$RUNNER_TEMP/build149.gz"
+          gzip -t "$RUNNER_TEMP/build149.gz"
+          gzip -dc "$RUNNER_TEMP/build149.gz" > "$RUNNER_TEMP/build149.patch"
+          patch --batch --forward -p1 < "$RUNNER_TEMP/build149.patch"
+          test "$HAFS" = "$(sha256sum www/quran-data.js | cut -d' ' -f1)"
+          test "$WARSH" = "$(sha256sum www/warsh-data.js | cut -d' ' -f1)"
+          node --check www/build149.js
+          node scripts/test-build149-mushaf.js
+          node scripts/test-build148-offline-polish.js
+          node scripts/test-build147-tajweed-panel.js
+
+      - name: Install dependencies and run full verification
+        working-directory: ${{ env.PROJECT }}
+        run: |
+          npm install --no-audit --no-fund
+          npm run verify
+
+      - name: Archive Build 149 source
+        working-directory: ${{ env.PROJECT }}
+        run: zip -qr "$GITHUB_WORKSPACE/app2_build149_offline_polish.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' '*/__pycache__/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+
+      - name: Generate Android project and apply native patches
+        working-directory: ${{ env.PROJECT }}
+        run: |
+          set -euo pipefail
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+          node scripts/patch-android.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          files=list(Path('android/app/src/main/java').rglob('MainActivity.java'))
+          if len(files)!=1: raise SystemExit(f'Expected one MainActivity, got {len(files)}')
+          p=files[0]; s=p.read_text(encoding='utf-8')
+          old='EdgeToEdge.enable(this);'
+          if s.count(old)!=1: raise SystemExit('Expected one EdgeToEdge.enable call')
+          new='''if (Build.VERSION.SDK_INT < 35) {
+                  androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+              } else {
+                  EdgeToEdge.enable(this);
+                  final android.view.View safeContent = findViewById(android.R.id.content);
+                  if (safeContent != null) {
+                      androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(safeContent, (view, windowInsets) -> {
+                          final int bars = androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout();
+                          final androidx.core.graphics.Insets insets = windowInsets.getInsets(bars);
+                          view.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                          return new androidx.core.view.WindowInsetsCompat.Builder(windowInsets)
+                              .setInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars(), androidx.core.graphics.Insets.NONE)
+                              .setInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout(), androidx.core.graphics.Insets.NONE).build();
+                      });
+                      androidx.core.view.ViewCompat.requestApplyInsets(safeContent);
+                  }
+              }'''
+          s=s.replace(old,new,1)
+          if 'WindowCompat.setDecorFitsSystemWindows' not in s or 'requestApplyInsets(safeContent)' not in s: raise SystemExit('System-bar patch check failed')
+          p.write_text(s,encoding='utf-8')
+          manifest=Path('android/app/src/main/AndroidManifest.xml'); m=manifest.read_text(encoding='utf-8')
+          m=re.sub(r'(?m)^\s*<uses-permission\b(?=[^>]*android:name="android\.permission\.USE_EXACT_ALARM")[^>]*/>\s*','',m)
+          if 'xmlns:tools=' not in m: m=m.replace('<manifest','<manifest xmlns:tools="http://schemas.android.com/tools"',1)
+          rule='<uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />'
+          if rule not in m: m=m.replace('<application',rule+'\n    <application',1)
+          admob='android:value="ca-app-pub-6630383601701998~1024264367"'
+          if 'com.google.android.gms.ads.APPLICATION_ID' not in m: m=m.replace('</application>','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" '+admob+'/>'+'\n</application>')
+          manifest.write_text(m,encoding='utf-8')
+          for p in Path('android/app/src/main/java').rglob('MainActivity.java'):
+              s=p.read_text(encoding='utf-8'); s2=re.sub(r'\bprotected(\s+void\s+onDestroy\s*\()',r'public\1',s)
+              p.write_text(s2,encoding='utf-8')
+          PY
+          node scripts/verify-native-android.js
+
+      - name: Build and sign APK and AAB
+        working-directory: ${{ env.PROJECT }}/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do test -n "${!name:-}" || { echo "Missing $name"; exit 1; }; done
+          export RELEASE_STORE_FILE="$RUNNER_TEMP/rafiq-release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RELEASE_STORE_FILE"
+          keytool -list -keystore "$RELEASE_STORE_FILE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          export RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD" RELEASE_KEY_ALIAS="$KEY_ALIAS" RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+          cat > "$RUNNER_TEMP/signing.init.gradle" <<'GRADLE'
+          allprojects {
+            afterEvaluate { project ->
+              if (project.plugins.hasPlugin("com.android.application")) {
+                def android = project.extensions.findByName("android")
+                def signing = android.signingConfigs.findByName("release") ?: android.signingConfigs.create("release")
+                signing.storeFile = new File(System.getenv("RELEASE_STORE_FILE"))
+                signing.storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                signing.keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                signing.keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+                def release = android.buildTypes.findByName("release")
+                release.signingConfig = signing
+                release.minifyEnabled = false
+                release.shrinkResources = false
+              }
+            }
+          }
+          GRADLE
+          chmod +x gradlew
+          timeout 25m ./gradlew --no-daemon --max-workers=2 --console=plain clean bundleRelease assembleRelease -I "$RUNNER_TEMP/signing.init.gradle" --stacktrace --info
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$AAB" && test -s "$APK"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/signature.txt"
+          APK_SHA1=$(sed -nE 's/.*certificate SHA-1 digest: ([[:xdigit:]]+).*/\1/p' "$RUNNER_TEMP/signature.txt" | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
+          AAB_SHA1=$(keytool -printcert -jarfile "$AAB" | sed -nE 's/.*SHA1: ([[:xdigit:]:]+).*/\1/p' | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
+          EXPECTED=83EE343547EBDCE046A9957B1D2258243B4361AA
+          test "$APK_SHA1" = "$EXPECTED" && test "$AAB_SHA1" = "$EXPECTED"
+          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build149.aab"
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build149-test.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-2-build149-play-store-aab
+          path: rafiq-almuslim-2-build149.aab
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-2-build149-test-apk
+          path: rafiq-almuslim-2-build149-test.apk
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-build149-source
+          path: app2_build149_offline_polish.zip
+          if-no-files-found: error
+          retention-days: 30
