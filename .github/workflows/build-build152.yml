@@ -165,8 +165,8 @@ jobs:
 
           for p in (root / 'scripts').glob('*.js'):
               s = p.read_text(encoding='utf-8')
-              s = re.sub(r'(androidVersionCode\\s*!==\\s*)151\\b', r'\\g<1>152', s)
-              s = re.sub(r'(androidVersionCode\\s*===\\s*)151\\b', r'\\g<1>152', s)
+              s = re.sub(r'(androidVersionCode\s*!==\s*)151\b', r'\g<1>152', s)
+              s = re.sub(r'(androidVersionCode\s*===\s*)151\b', r'\g<1>152', s)
               s = s.replace('v1-build150', 'v1-build152')
               s = s.replace('Android versionCode 150', 'Android versionCode 152')
               s = s.replace('/ v1 / 145', '/ v1 / 152')
