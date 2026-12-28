@@ -115,7 +115,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
 
       - name: Generate offline Tajweed data for Hafs and Warsh
         working-directory: ${{ env.PROJECT_DIR }}
