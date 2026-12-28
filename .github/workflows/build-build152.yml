@@ -32,7 +32,7 @@ jobs:
       - name: Download verified Build 151 source
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build152-source
+          name: rafiq-almuslim-build151-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: 52349010280
@@ -41,7 +41,7 @@ jobs:
       - name: Apply Build 152 accurate navigation and calm Islamic design; protect Quran datasets
         run: |
           set -euo pipefail
-          ZIP=$(find "$RUNNER_TEMP/build151" -name 'app2_build152_accurate_shortcuts.zip' -print -quit)
+          ZIP=$(find "$RUNNER_TEMP/build151" -name 'app2_build151_offline_tajweed.zip' -print -quit)
           test -n "$ZIP"
           mkdir "$RUNNER_TEMP/source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
