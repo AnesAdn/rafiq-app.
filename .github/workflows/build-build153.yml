@@ -41,7 +41,7 @@ jobs:
       - name: Apply Build 153 menu stability patch and protect Quran datasets
         run: |
           set -euo pipefail
-          ZIP=$(find "$RUNNER_TEMP/build152" -name 'app2_build153_menu_stability.zip' -print -quit)
+          ZIP=$(find "$RUNNER_TEMP/build152" -name 'app2_build152_accurate_shortcuts.zip' -print -quit)
           test -n "$ZIP"
           mkdir "$RUNNER_TEMP/source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
