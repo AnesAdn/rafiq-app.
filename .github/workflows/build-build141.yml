@@ -46,7 +46,7 @@ jobs:
       - name: Download verified Build 140 source artifact
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build141-source
+          name: rafiq-almuslim-build140-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: 52185618753
@@ -55,12 +55,12 @@ jobs:
       - name: Extract verified Build 140 source
         run: |
           set -euo pipefail
-          SOURCE_ZIP=$(find "$RUNNER_TEMP/build139-source-artifact" -type f -name 'app2_build141_quran_tajweed.zip' -print -quit)
+          SOURCE_ZIP=$(find "$RUNNER_TEMP/build140-source-artifact" -type f -name 'app2_build140_smooth_reader.zip' -print -quit)
           test -n "$SOURCE_ZIP"
           unzip -t "$SOURCE_ZIP"
           mkdir -p project141
-          unzip -q "$SOURCE_ZIP" -d project140
-          PACKAGE_JSON=$(find project140 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
+          unzip -q "$SOURCE_ZIP" -d project141
+          PACKAGE_JSON=$(find project141 -type f -name package.json -not -path '*/node_modules/*' -print -quit)
           test -n "$PACKAGE_JSON"
           PROJECT_DIR="$GITHUB_WORKSPACE/$(dirname "$PACKAGE_JSON")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
