@@ -77,7 +77,7 @@ jobs:
                   if (!item || typeof item !== 'object') return false;
                   var surah = Number(item.surah), key = String(item.key || ''), path = String(item.path || ''), base = String(item.base || '');
                   return Number.isInteger(surah) && surah >= 1 && surah <= 114 && /^[a-f0-9]{1,8}$/i.test(key) &&
-                    path === folder + '/' + key + '.mp3' && /^https:\\/\\//i.test(base) &&
+                  path === folder + '/' + key + '.mp3' && /^https:\/\/i.test(base) &&
                     item.riwaya && item.reciter;
                 }) : [];
               } catch (_) { return []; }
@@ -373,15 +373,15 @@ jobs:
           if 'WindowCompat.setDecorFitsSystemWindows' not in s or 'requestApplyInsets(safeContent)' not in s: raise SystemExit('System-bar patch check failed')
           p.write_text(s,encoding='utf-8')
           manifest=Path('android/app/src/main/AndroidManifest.xml'); m=manifest.read_text(encoding='utf-8')
-          m=re.sub(r'(?m)^\\s*<uses-permission\\b(?=[^>]*android:name="android\\.permission\\.USE_EXACT_ALARM")[^>]*/>\\s*','',m)
+          m=re.sub(r'(?m)^\s*<uses-permission\b(?=[^>]*android:name="android\.permission\.USE_EXACT_ALARM")[^>]*/>\s*','',m)
           if 'xmlns:tools=' not in m: m=m.replace('<manifest','<manifest xmlns:tools="http://schemas.android.com/tools"',1)
           rule='<uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />'
-          if rule not in m: m=m.replace('<application',rule+'\\n    <application',1)
+          if rule not in m: m=m.replace('<application',rule+'\n    <application',1)
           admob='android:value="ca-app-pub-6630383601701998~1024264367"'
-          if 'com.google.android.gms.ads.APPLICATION_ID' not in m: m=m.replace('</application>','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" '+admob+'/ >\\n</application>')
+          if 'com.google.android.gms.ads.APPLICATION_ID' not in m: m=m.replace('</application>','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" '+admob+'/>'+'\n</application>')
           manifest.write_text(m,encoding='utf-8')
           for p in Path('android/app/src/main/java').rglob('MainActivity.java'):
-              s=p.read_text(encoding='utf-8'); s2=re.sub(r'\\bprotected(\\s+void\\s+onDestroy\\s*\\()',r'public\\1',s)
+              s=p.read_text(encoding='utf-8'); s2=re.sub(r'\bprotected(\s+void\s+onDestroy\s*\()',r'public\1',s)
               p.write_text(s2,encoding='utf-8')
           PY
           node scripts/verify-native-android.js
@@ -395,7 +395,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do test -n "\${!name:-}" || { echo "Missing $name"; exit 1; }; done
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do test -n "${!name:-}" || { echo "Missing $name"; exit 1; }; done
           export RELEASE_STORE_FILE="$RUNNER_TEMP/rafiq-release.keystore"
           printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RELEASE_STORE_FILE"
           keytool -list -keystore "$RELEASE_STORE_FILE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
@@ -425,8 +425,8 @@ jobs:
           test -s "$AAB" && test -s "$APK"
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
           "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/signature.txt"
-          APK_SHA1=$(sed -nE 's/.*certificate SHA-1 digest: ([[:xdigit:]]+).*/\\1/p' "$RUNNER_TEMP/signature.txt" | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
-          AAB_SHA1=$(keytool -printcert -jarfile "$AAB" | sed -nE 's/.*SHA1: ([[:xdigit:]:]+).*/\\1/p' | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
+          APK_SHA1=$(sed -nE 's/.*certificate SHA-1 digest: ([[:xdigit:]]+).*/\1/p' "$RUNNER_TEMP/signature.txt" | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
+          AAB_SHA1=$(keytool -printcert -jarfile "$AAB" | sed -nE 's/.*SHA1: ([[:xdigit:]:]+).*/\1/p' | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
           EXPECTED=83EE343547EBDCE046A9957B1D2258243B4361AA
           test "$APK_SHA1" = "$EXPECTED" && test "$AAB_SHA1" = "$EXPECTED"
           cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build148.aab"
