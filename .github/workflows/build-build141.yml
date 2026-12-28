@@ -307,7 +307,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build141-play-store-aab
-          path: rafiq-almuslim-2-build140.aab
+          path: rafiq-almuslim-2-build141.aab
           if-no-files-found: error
           retention-days: 30
 
@@ -315,14 +315,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build141-test-apk
-          path: rafiq-almuslim-2-build140-test.apk
+          path: rafiq-almuslim-2-build141-test.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Upload Build 141 source artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-build140-source
+          name: rafiq-almuslim-build141-source
           path: app2_build141_quran_tajweed.zip
           if-no-files-found: error
           retention-days: 30
