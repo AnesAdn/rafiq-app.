@@ -1,4 +1,4 @@
-name: Build 149 - Developer identity and offline recitation reliability
+name: Build 149 - Smart Mushaf, precise reading position and search
 
 on:
   workflow_dispatch:
@@ -7,6 +7,7 @@ on:
       - review/build149-smart-mushaf
     paths:
       - .github/workflows/build-build149.yml
+      - ci/build149.patch.seg*.b64
 
 permissions:
   actions: read
@@ -28,7 +29,7 @@ jobs:
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
-      - name: Download Build 147 source
+      - name: Download verified Build 148 source
         uses: actions/download-artifact@v4
         with:
           name: rafiq-almuslim-build148-source
