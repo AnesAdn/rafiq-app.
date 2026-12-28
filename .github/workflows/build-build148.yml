@@ -32,10 +32,10 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: rafiq-almuslim-build147-source
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           run-id: 52332172458
-          path: \${{ runner.temp }}/build147
+          path: ${{ runner.temp }}/build147
 
       - name: Apply Build 148 improvements and verify source integrity
         run: |
@@ -327,17 +327,17 @@ jobs:
           node scripts/test-build148-offline-polish.js
 
       - name: Install dependencies and run full verification
-        working-directory: \${{ env.PROJECT }}
+        working-directory: ${{ env.PROJECT }}
         run: |
           npm install --no-audit --no-fund
           npm run verify
 
       - name: Archive Build 148 source
-        working-directory: \${{ env.PROJECT }}
+        working-directory: ${{ env.PROJECT }}
         run: zip -qr "$GITHUB_WORKSPACE/app2_build148_offline_polish.zip" . -x 'node_modules/*' 'android/*' '*/.gradle/*' '*/__pycache__/*' 'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
 
       - name: Generate Android project and apply native patches
-        working-directory: \${{ env.PROJECT }}
+        working-directory: ${{ env.PROJECT }}
         run: |
           set -euo pipefail
           rm -rf android
@@ -387,12 +387,12 @@ jobs:
           node scripts/verify-native-android.js
 
       - name: Build and sign APK and AAB
-        working-directory: \${{ env.PROJECT }}/android
+        working-directory: ${{ env.PROJECT }}/android
         env:
-          KEYSTORE_BASE64: \${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: \${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: \${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: \${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do test -n "\${!name:-}" || { echo "Missing $name"; exit 1; }; done
