@@ -61,7 +61,7 @@ jobs:
               old, new = normalize(old), normalize(new)
               p=Path(file); current=p.read_text(encoding='utf-8')
               n=current.count(old)
-              if n != 1: raise SystemExit(f'{file}: expected exactly one replacement, found {n}')
+              if n != 1: raise SystemExit(f'{file}: expected exactly one replacement, found {n}; target starts {old.splitlines()[0]!r}; length={len(old)}')
               p.write_text(current.replace(old,new,1),encoding='utf-8')
 
           # Display the requested developer name in the app's About card.
