@@ -100,15 +100,15 @@ jobs:
           new = "var sizeReported = result[1] && result[1].size != null;\n      if (sizeReported && size < 8192) throw new Error('حجم الملف غير مكتمل؛ أعد التنزيل مع اتصال مستقر.');"
           replace("www/build146.js", old, new)
           old = """    var deletion = fs && fs.deleteFile ? fs.deleteFile({ path: entry.path, directory: DIRECTORY }).catch(function () {}) : Promise.resolve();
-            deletion.then(function () {
-              writeSaved(readSaved().filter(function (item) { return item.key !== entry.key; }));
-              renderList(); refreshSelection(); status('تم حذف السورة من التنزيلات.');
-            });"""
+    deletion.then(function () {
+      writeSaved(readSaved().filter(function (item) { return item.key !== entry.key; }));
+      renderList(); refreshSelection(); status('تم حذف السورة من التنزيلات.');
+    });"""
           new = """    if (!fs || typeof fs.deleteFile !== 'function') { status('تعذّر الوصول إلى مساحة التخزين؛ لم يُحذف السجل حتى لا تفقد مرجع الملف.', true); return; }
-            Promise.resolve().then(function () { return fs.deleteFile({ path: entry.path, directory: DIRECTORY }); }).then(function () {
-              if (!writeSaved(readSaved().filter(function (item) { return item.key !== entry.key; }))) throw new Error('تعذّر تحديث قائمة الملفات المحفوظة.');
-              renderList(); refreshSelection(); status('تم حذف السورة من التنزيلات.');
-            }).catch(function (error) { status('تعذّر حذف الملف: ' + String(error && error.message || error || 'خطأ غير معروف'), true); });"""
+    Promise.resolve().then(function () { return fs.deleteFile({ path: entry.path, directory: DIRECTORY }); }).then(function () {
+      if (!writeSaved(readSaved().filter(function (item) { return item.key !== entry.key; }))) throw new Error('تعذّر تحديث قائمة الملفات المحفوظة.');
+      renderList(); refreshSelection(); status('تم حذف السورة من التنزيلات.');
+    }).catch(function (error) { status('تعذّر حذف الملف: ' + String(error && error.message || error || 'خطأ غير معروف'), true); });"""
           replace("www/build146.js", old, new)
           replace("www/build146.js",
                   "global.RafiqOfflineRecitations = { list: readSaved, refresh: refreshSelection };",
