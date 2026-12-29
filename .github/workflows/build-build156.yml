@@ -53,7 +53,7 @@ jobs:
           test "$HAFS" = "1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f"
           test "$WARSH" = "1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf"
           cat "$GITHUB_WORKSPACE"/ci/build156-patch.part*.b64 > "$RUNNER_TEMP/build156.b64"
-          printf '%s  %s\n' "bf9ea76480bb36a5b1c05a0837c99e5c327cef4970bbb4c142ba2829d84b1842" "$RUNNER_TEMP/build156.b64" | sha256sum -c -
+          printf '%s  %s\n' "f925b07ff6c808366e9e77738d7f17ebfbd2407a6a1c09a3d2fcf2d20d158f97" "$RUNNER_TEMP/build156.b64" | sha256sum -c -
           base64 -d "$RUNNER_TEMP/build156.b64" > "$RUNNER_TEMP/build156.gz"
           gzip -t "$RUNNER_TEMP/build156.gz"
           gzip -dc "$RUNNER_TEMP/build156.gz" > "$RUNNER_TEMP/build156.patch"
