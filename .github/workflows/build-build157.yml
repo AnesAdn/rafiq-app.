@@ -115,7 +115,7 @@ jobs:
           if 'com.google.android.gms.ads.APPLICATION_ID' not in m: m=m.replace('</application>','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6630383601701998~1024264367"/>\n</application>')
           manifest.write_text(m,encoding='utf-8')
           for p in Path('android/app/src/main/java').rglob('MainActivity.java'):
-              s=p.read_text(encoding='utf-8'); s2=re.sub(r'\bprotected(\s+void\s+onDestroy\s*\\()',r'public\1',s)
+              s=p.read_text(encoding='utf-8'); s2=re.sub(r'\bprotected(\s+void\s+onDestroy\s*\()',r'public\1',s)
               p.write_text(s2,encoding='utf-8')
           PY
           node scripts/verify-native-android.js
