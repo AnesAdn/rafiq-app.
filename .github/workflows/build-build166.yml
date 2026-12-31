@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - review/build166-player-mushaf-follow-fix
+      - review/build166-player-current-ayah
     paths:
       - .github/workflows/build-build166.yml
 
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  build-165:
+  build-166:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -28,19 +28,19 @@ jobs:
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
-      - name: Download verified Build 164 source
+      - name: Download verified Build 165 source
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build164-source
+          name: rafiq-almuslim-build165-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          run-id: 52894135667
-          path: ${{ runner.temp }}/build164
+          run-id: 52974252591
+          path: ${{ runner.temp }}/build165
 
       - name: Apply Build 166 player follow fix and protect Quran datasets
         run: |
           set -euo pipefail
-          ZIP=$(find "$RUNNER_TEMP/build164" -name 'app2_build164_live_mushaf_follow.zip' -print -quit)
+          ZIP=$(find "$RUNNER_TEMP/build165" -name 'app2_build165_player_mushaf_follow_fix.zip' -print -quit)
           test -n "$ZIP"
           mkdir "$RUNNER_TEMP/source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
