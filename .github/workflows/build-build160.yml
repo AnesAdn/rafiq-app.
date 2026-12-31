@@ -39,7 +39,7 @@ jobs:
       - name: Apply Build 160 patch and protect Quran datasets
         run: |
           set -euo pipefail
-          ZIP=$(find "$RUNNER_TEMP/build159" -name 'app2_build160_font_system.zip' -print -quit)
+          ZIP=$(find "$RUNNER_TEMP/build159" -name 'app2_build159_prayer_adhan_adhkar.zip' -print -quit)
           test -n "$ZIP"
           mkdir "$RUNNER_TEMP/source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
