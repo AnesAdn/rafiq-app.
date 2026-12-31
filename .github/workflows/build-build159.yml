@@ -60,7 +60,7 @@ jobs:
           test "$WARSH" = "$(sha256sum www/warsh-data.js | cut -d' ' -f1)"
           node scripts/migrate-build158-checks.js
           node --check www/build158.js
-          node scripts/test-build158-lifecycle.js
+          node scripts/test-build157-lifecycle.js
           node scripts/test-build158-quran-quality.js
           node scripts/test-build156-integrated.js
           node scripts/test-build155-dialogs.js
