@@ -1,4 +1,5 @@
 name: Build 168 - offline recitation integrity
+# Patch payload chunks are versioned and independently checked in git.
 
 on:
   push:
