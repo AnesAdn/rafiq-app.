@@ -60,7 +60,7 @@ jobs:
           patch --batch --forward -p1 < "$RUNNER_TEMP/build166.patch"
           test "$HAFS" = "$(sha256sum www/quran-data.js | cut -d' ' -f1)"
           test "$WARSH" = "$(sha256sum www/warsh-data.js | cut -d' ' -f1)"
-          node --check www/build166.js
+          node --check www/build165.js
 
       - name: Install dependencies and run complete verification
         working-directory: ${{ env.PROJECT }}
@@ -182,7 +182,7 @@ jobs:
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: rafiq-almuslim-build165-source
+          name: rafiq-almuslim-build166-source
           path: app2_build166_player_mushaf_follow_fix.zip
           if-no-files-found: error
           retention-days: 30
