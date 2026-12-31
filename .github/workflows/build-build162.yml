@@ -31,7 +31,7 @@ jobs:
       - name: Download verified Build 161 source
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build162-source
+          name: rafiq-almuslim-build161-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: 52880964624
@@ -39,7 +39,7 @@ jobs:
       - name: Apply Build 162 patch and protect Quran datasets
         run: |
           set -euo pipefail
-          ZIP=$(find "$RUNNER_TEMP/build160" -name 'app2_build162_offline_performance.zip' -print -quit)
+          ZIP=$(find "$RUNNER_TEMP/build161" -name 'app2_build161_mushaf_smart_search.zip' -print -quit)
           test -n "$ZIP"
           mkdir "$RUNNER_TEMP/source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
