@@ -13,8 +13,8 @@ permissions:
 
 jobs:
   build-166:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -155,7 +155,7 @@ jobs:
           }
           GRADLE
           chmod +x gradlew
-          timeout 25m ./gradlew --no-daemon --max-workers=2 --console=plain clean bundleRelease assembleRelease -I "$RUNNER_TEMP/signing.init.gradle" --stacktrace
+          timeout 15m ./gradlew --no-daemon --max-workers=2 --console=plain clean bundleRelease assembleRelease -I "$RUNNER_TEMP/signing.init.gradle" --stacktrace
           AAB=app/build/outputs/bundle/release/app-release.aab
           APK=app/build/outputs/apk/release/app-release.apk
           test -s "$AAB" && test -s "$APK"
