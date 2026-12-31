@@ -51,7 +51,7 @@ jobs:
           WARSH=$(sha256sum www/warsh-data.js | cut -d' ' -f1)
           test "$HAFS" = "1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f"
           test "$WARSH" = "1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf"
-          printf '%s  %s\n' "1aa8ee0d9d179b92f1cd15ed9d3f11ec587c72c652a76b8160059698678e0f1c" "$GITHUB_WORKSPACE/ci/build158-patch.b64" | sha256sum -c -
+          printf '%s  %s\n' "1bb02e49b3c41eb4a70ea285161054b3616114daceaec577114e84df7f22480f" "$GITHUB_WORKSPACE/ci/build158-patch.b64" | sha256sum -c -
           base64 -d "$GITHUB_WORKSPACE/ci/build158-patch.b64" > "$RUNNER_TEMP/build158.gz"
           gzip -t "$RUNNER_TEMP/build158.gz"
           gzip -dc "$RUNNER_TEMP/build158.gz" > "$RUNNER_TEMP/build158.patch"
