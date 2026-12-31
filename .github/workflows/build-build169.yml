@@ -1,0 +1,214 @@
+name: Build 169 - Play policy cleanup
+
+on:
+  push:
+    branches:
+      - review/build169-play-policy-cleanup
+    paths:
+      - .github/workflows/build-build169.yml
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build-169:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Download verified Build 168 source
+        uses: actions/download-artifact@v4
+        with:
+          name: rafiq-almuslim-build169-source
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52984665579
+          path: ${{ runner.temp }}/build168
+
+      - name: Apply Build 169 permission cleanup to verified Build 168 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP=$(find "$RUNNER_TEMP/build168" -name 'app2_build169_play_policy_cleanup.zip' -print -quit)
+          test -n "$ZIP"
+          mkdir "$RUNNER_TEMP/source"
+          unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
+          PROJECT=$(dirname "$(find "$RUNNER_TEMP/source" -name package.json -not -path '*/node_modules/*' -print -quit)")
+          test -n "$PROJECT"
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          cd "$PROJECT"
+
+          HAFS=1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f
+          WARSH=1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf
+          test "$(sha256sum www/quran-data.js | cut -d' ' -f1)" = "$HAFS"
+          test "$(sha256sum www/warsh-data.js | cut -d' ' -f1)" = "$WARSH"
+
+          base64 -d "$GITHUB_WORKSPACE/ci/build169-policy-cleanup.patch.gz.b64" > "$RUNNER_TEMP/build169.patch.gz"
+          printf '%s  %s\n' '48ff76b327d2683962457d4b0d615b56cb63d7253d73747611f4e5be540dea50' "$RUNNER_TEMP/build169.patch.gz" | sha256sum -c -
+          gzip -t "$RUNNER_TEMP/build169.patch.gz"
+          gzip -dc "$RUNNER_TEMP/build169.patch.gz" > "$RUNNER_TEMP/build169.patch"
+          patch --batch --forward --dry-run -p1 < "$RUNNER_TEMP/build169.patch"
+          patch --batch --forward -p1 < "$RUNNER_TEMP/build169.patch"
+
+          test "$(sha256sum www/quran-data.js | cut -d' ' -f1)" = "$HAFS"
+          test "$(sha256sum www/warsh-data.js | cut -d' ' -f1)" = "$WARSH"
+          node -e "const p=require('./package.json'); if(p.release?.androidVersionCode!==169 || p.release?.androidVersionName!=='v1') process.exit(1); console.log('Release metadata: v1 / 169')"
+          ! grep -q 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS' scripts/patch-android.js
+          ! grep -q 'ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS' native-assets/widget/MainActivity.java.tpl
+
+      - name: Install dependencies and run complete verification
+        working-directory: ${{ env.PROJECT }}
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          REQUIRE_BUNDLED_FONTS=1 npm run verify
+
+      - name: Archive exact Build 169 source
+        working-directory: ${{ env.PROJECT }}
+        run: |
+          set -euo pipefail
+          zip -qr "$GITHUB_WORKSPACE/app2_build168_offline_ayah_integrity.zip" . \
+            -x 'node_modules/*' 'android/*' '*/.gradle/*' '*/__pycache__/*' \
+            'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+
+      - name: Generate and validate Android project
+        working-directory: ${{ env.PROJECT }}
+        run: |
+          set -euo pipefail
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+          node scripts/patch-android.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          files=list(Path('android/app/src/main/java').rglob('MainActivity.java'))
+          if len(files)!=1: raise SystemExit(f'Expected one MainActivity, got {len(files)}')
+          p=files[0]; s=p.read_text(encoding='utf-8')
+          old='EdgeToEdge.enable(this);'
+          if s.count(old)!=1: raise SystemExit('Expected one EdgeToEdge.enable call')
+          new='''if (Build.VERSION.SDK_INT < 35) {
+                  androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+              } else {
+                  EdgeToEdge.enable(this);
+                  final android.view.View safeContent = findViewById(android.R.id.content);
+                  if (safeContent != null) {
+                      androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(safeContent, (view, windowInsets) -> {
+                          final int bars = androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout();
+                          final androidx.core.graphics.Insets insets = windowInsets.getInsets(bars);
+                          view.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                          return new androidx.core.view.WindowInsetsCompat.Builder(windowInsets)
+                              .setInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars(), androidx.core.graphics.Insets.NONE)
+                              .setInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout(), androidx.core.graphics.Insets.NONE).build();
+                      });
+                      androidx.core.view.ViewCompat.requestApplyInsets(safeContent);
+                  }
+              }'''
+          s=s.replace(old,new,1)
+          if 'WindowCompat.setDecorFitsSystemWindows' not in s or 'requestApplyInsets(safeContent)' not in s: raise SystemExit('System-bar patch check failed')
+          p.write_text(s,encoding='utf-8')
+          manifest=Path('android/app/src/main/AndroidManifest.xml'); m=manifest.read_text(encoding='utf-8')
+          m=re.sub(r'(?m)^\s*<uses-permission\b(?=[^>]*android:name="android\.permission\.USE_EXACT_ALARM")[^>]*/>\s*','',m)
+          if 'xmlns:tools=' not in m: m=m.replace('<manifest','<manifest xmlns:tools="http://schemas.android.com/tools"',1)
+          rule='<uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />'
+          if rule not in m: m=m.replace('<application',rule+'\n    <application',1)
+          if 'com.google.android.gms.ads.APPLICATION_ID' not in m:
+              m=m.replace('</application>','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6630383601701998~1024264367"/>\n</application>')
+          manifest.write_text(m,encoding='utf-8')
+          for p in Path('android/app/src/main/java').rglob('MainActivity.java'):
+              s=p.read_text(encoding='utf-8'); s2=re.sub(r'\bprotected(\s+void\s+onDestroy\s*\()',r'public\1',s)
+              p.write_text(s2,encoding='utf-8')
+          PY
+          node scripts/verify-native-android.js
+          grep -q 'versionCode 169' android/app/build.gradle
+          grep -q 'versionName "v1"' android/app/build.gradle
+
+      - name: Build and sign APK and AAB with the existing upload key
+        working-directory: ${{ env.PROJECT }}/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            test -n "${!name:-}" || { echo "Missing required signing secret: $name"; exit 1; }
+          done
+          export RELEASE_STORE_FILE="$RUNNER_TEMP/rafiq-release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RELEASE_STORE_FILE"
+          keytool -list -keystore "$RELEASE_STORE_FILE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          export RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD"
+          export RELEASE_KEY_ALIAS="$KEY_ALIAS"
+          export RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+          cat > "$RUNNER_TEMP/signing.init.gradle" <<'GRADLE'
+          allprojects {
+            afterEvaluate { project ->
+              if (project.plugins.hasPlugin("com.android.application")) {
+                def android = project.extensions.findByName("android")
+                def signing = android.signingConfigs.findByName("release") ?: android.signingConfigs.create("release")
+                signing.storeFile = new File(System.getenv("RELEASE_STORE_FILE"))
+                signing.storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                signing.keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                signing.keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+                def release = android.buildTypes.findByName("release")
+                release.signingConfig = signing
+                release.minifyEnabled = false
+                release.shrinkResources = false
+              }
+            }
+          }
+          GRADLE
+          chmod +x gradlew
+          timeout 18m ./gradlew --no-daemon --max-workers=2 --console=plain clean bundleRelease assembleRelease -I "$RUNNER_TEMP/signing.init.gradle" --stacktrace
+
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$AAB" && test -s "$APK"
+
+          AAPT=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          test -x "$AAPT" && test -x "$APKSIGNER"
+          "$AAPT" dump badging "$APK" | tee "$RUNNER_TEMP/badging.txt"
+          grep -q "package: name='com.muslimpartnerstudio.rafiqalmuslim2' versionCode='169' versionName='v1'" "$RUNNER_TEMP/badging.txt"
+          "$AAPT" dump permissions "$APK" | tee "$RUNNER_TEMP/permissions.txt"
+          if grep -q 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS' "$RUNNER_TEMP/permissions.txt"; then echo "Forbidden direct battery exemption permission found"; exit 1; fi
+
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/signature.txt"
+          APK_SHA1=$(sed -nE 's/.*certificate SHA-1 digest: ([[:xdigit:]]+).*/\1/p' "$RUNNER_TEMP/signature.txt" | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
+          AAB_SHA1=$(keytool -printcert -jarfile "$AAB" | sed -nE 's/.*SHA1: ([[:xdigit:]:]+).*/\1/p' | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
+          EXPECTED=83EE343547EBDCE046A9957B1D2258243B4361AA
+          test "$APK_SHA1" = "$EXPECTED"
+          test "$AAB_SHA1" = "$EXPECTED"
+          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build169.aab"
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build169-test.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-2-build169-play-store-aab
+          path: rafiq-almuslim-2-build168.aab
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-2-build169-test-apk
+          path: rafiq-almuslim-2-build168-test.apk
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-build168-source
+          path: app2_build168_offline_ayah_integrity.zip
+          if-no-files-found: error
+          retention-days: 30
