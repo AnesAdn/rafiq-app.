@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP=$(find "$RUNNER_TEMP/build168" -name 'app2_build169_play_policy_cleanup.zip' -print -quit)
+          ZIP=$(find "$RUNNER_TEMP/build168" -name 'app2_build168_offline_ayah_integrity.zip' -print -quit)
           test -n "$ZIP"
           mkdir "$RUNNER_TEMP/source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
@@ -77,7 +77,7 @@ jobs:
         working-directory: ${{ env.PROJECT }}
         run: |
           set -euo pipefail
-          zip -qr "$GITHUB_WORKSPACE/app2_build168_offline_ayah_integrity.zip" . \
+          zip -qr "$GITHUB_WORKSPACE/app2_build169_play_policy_cleanup.zip" . \
             -x 'node_modules/*' 'android/*' '*/.gradle/*' '*/__pycache__/*' \
             'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
 
@@ -197,18 +197,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build169-play-store-aab
-          path: rafiq-almuslim-2-build168.aab
+          path: rafiq-almuslim-2-build169.aab
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-2-build169-test-apk
-          path: rafiq-almuslim-2-build168-test.apk
+          path: rafiq-almuslim-2-build169-test.apk
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: rafiq-almuslim-build168-source
-          path: app2_build168_offline_ayah_integrity.zip
+          path: app2_build169_play_policy_cleanup.zip
           if-no-files-found: error
           retention-days: 30
