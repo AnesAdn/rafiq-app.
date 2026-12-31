@@ -31,15 +31,15 @@ jobs:
       - name: Download verified Build 160 source
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build161-source
+          name: rafiq-almuslim-build160-source
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: 52879062438
-          path: ${{ runner.temp }}/build159
+          path: ${{ runner.temp }}/build160
       - name: Apply Build 161 patch and protect Quran datasets
         run: |
           set -euo pipefail
-          ZIP=$(find "$RUNNER_TEMP/build160" -name 'app2_build161_mushaf_smart_search.zip' -print -quit)
+          ZIP=$(find "$RUNNER_TEMP/build160" -name 'app2_build160_font_system.zip' -print -quit)
           test -n "$ZIP"
           mkdir "$RUNNER_TEMP/source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
