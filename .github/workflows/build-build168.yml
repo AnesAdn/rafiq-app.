@@ -129,15 +129,15 @@ jobs:
           if 'WindowCompat.setDecorFitsSystemWindows' not in s or 'requestApplyInsets(safeContent)' not in s: raise SystemExit('System-bar patch check failed')
           p.write_text(s,encoding='utf-8')
           manifest=Path('android/app/src/main/AndroidManifest.xml'); m=manifest.read_text(encoding='utf-8')
-          m=re.sub(r'(?m)^\\s*<uses-permission\\b(?=[^>]*android:name="android\\.permission\\.USE_EXACT_ALARM")[^>]*/>\\s*','',m)
+          m=re.sub(r'(?m)^\s*<uses-permission\b(?=[^>]*android:name="android\.permission\.USE_EXACT_ALARM")[^>]*/>\s*','',m)
           if 'xmlns:tools=' not in m: m=m.replace('<manifest','<manifest xmlns:tools="http://schemas.android.com/tools"',1)
           rule='<uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />'
-          if rule not in m: m=m.replace('<application',rule+'\\n    <application',1)
+          if rule not in m: m=m.replace('<application',rule+'\n    <application',1)
           if 'com.google.android.gms.ads.APPLICATION_ID' not in m:
-              m=m.replace('</application>','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6630383601701998~1024264367"/>\\n</application>')
+              m=m.replace('</application>','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6630383601701998~1024264367"/>\n</application>')
           manifest.write_text(m,encoding='utf-8')
           for p in Path('android/app/src/main/java').rglob('MainActivity.java'):
-              s=p.read_text(encoding='utf-8'); s2=re.sub(r'\\bprotected(\\s+void\\s+onDestroy\\s*\\()',r'public\\1',s)
+              s=p.read_text(encoding='utf-8'); s2=re.sub(r'\bprotected(\s+void\s+onDestroy\s*\()',r'public\1',s)
               p.write_text(s2,encoding='utf-8')
           PY
           node scripts/verify-native-android.js
