@@ -60,8 +60,9 @@ jobs:
           patch --batch --forward --dry-run -p1 < "$RUNNER_TEMP/build167.patch"
           patch --batch --forward -p1 < "$RUNNER_TEMP/build167.patch"
 
-          base64 -d "$GITHUB_WORKSPACE/ci/build168-full.patch.gz.b64" > "$RUNNER_TEMP/build168.patch.gz"
-          printf '%s  %s\\n' '38610d42ba7ee45327315fbcb597816a76640224f847ac92667521d48ccda36b' "$RUNNER_TEMP/build168.patch.gz" | sha256sum -c -
+          cat "$GITHUB_WORKSPACE"/ci/build168-data.part*.b64 > "$RUNNER_TEMP/build168-patch.b64"
+          base64 -d "$RUNNER_TEMP/build168-patch.b64" > "$RUNNER_TEMP/build168.patch.gz"
+          printf '%s  %s\\\\n' '38610d42ba7ee45327315fbcb597816a76640224f847ac92667521d48ccda36b' "$RUNNER_TEMP/build168.patch.gz" | sha256sum -c -
           gzip -t "$RUNNER_TEMP/build168.patch.gz"
           gzip -dc "$RUNNER_TEMP/build168.patch.gz" > "$RUNNER_TEMP/build168.patch"
           patch --batch --forward --dry-run -p1 < "$RUNNER_TEMP/build168.patch"
@@ -99,6 +100,46 @@ jobs:
           npx cap add android
           npx cap sync android
           node scripts/patch-android.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          files=list(Path('android/app/src/main/java').rglob('MainActivity.java'))
+          if len(files)!=1: raise SystemExit(f'Expected one MainActivity, got {len(files)}')
+          p=files[0]; s=p.read_text(encoding='utf-8')
+          old='EdgeToEdge.enable(this);'
+          if s.count(old)!=1: raise SystemExit('Expected one EdgeToEdge.enable call')
+          new='''if (Build.VERSION.SDK_INT < 35) {
+                  androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+              } else {
+                  EdgeToEdge.enable(this);
+                  final android.view.View safeContent = findViewById(android.R.id.content);
+                  if (safeContent != null) {
+                      androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(safeContent, (view, windowInsets) -> {
+                          final int bars = androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout();
+                          final androidx.core.graphics.Insets insets = windowInsets.getInsets(bars);
+                          view.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                          return new androidx.core.view.WindowInsetsCompat.Builder(windowInsets)
+                              .setInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars(), androidx.core.graphics.Insets.NONE)
+                              .setInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout(), androidx.core.graphics.Insets.NONE).build();
+                      });
+                      androidx.core.view.ViewCompat.requestApplyInsets(safeContent);
+                  }
+              }'''
+          s=s.replace(old,new,1)
+          if 'WindowCompat.setDecorFitsSystemWindows' not in s or 'requestApplyInsets(safeContent)' not in s: raise SystemExit('System-bar patch check failed')
+          p.write_text(s,encoding='utf-8')
+          manifest=Path('android/app/src/main/AndroidManifest.xml'); m=manifest.read_text(encoding='utf-8')
+          m=re.sub(r'(?m)^\\s*<uses-permission\\b(?=[^>]*android:name="android\\.permission\\.USE_EXACT_ALARM")[^>]*/>\\s*','',m)
+          if 'xmlns:tools=' not in m: m=m.replace('<manifest','<manifest xmlns:tools="http://schemas.android.com/tools"',1)
+          rule='<uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />'
+          if rule not in m: m=m.replace('<application',rule+'\\n    <application',1)
+          if 'com.google.android.gms.ads.APPLICATION_ID' not in m:
+              m=m.replace('</application>','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6630383601701998~1024264367"/>\\n</application>')
+          manifest.write_text(m,encoding='utf-8')
+          for p in Path('android/app/src/main/java').rglob('MainActivity.java'):
+              s=p.read_text(encoding='utf-8'); s2=re.sub(r'\\bprotected(\\s+void\\s+onDestroy\\s*\\()',r'public\\1',s)
+              p.write_text(s2,encoding='utf-8')
+          PY
           node scripts/verify-native-android.js
           grep -q 'versionCode 168' android/app/build.gradle
           grep -q 'versionName "v1"' android/app/build.gradle
