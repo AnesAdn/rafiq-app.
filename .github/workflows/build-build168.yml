@@ -62,7 +62,7 @@ jobs:
 
           cat "$GITHUB_WORKSPACE"/ci/build168-data.part*.b64 > "$RUNNER_TEMP/build168-patch.b64"
           base64 -d "$RUNNER_TEMP/build168-patch.b64" > "$RUNNER_TEMP/build168.patch.gz"
-          printf '%s  %s\\n' '38610d42ba7ee45327315fbcb597816a76640224f847ac92667521d48ccda36b' "$RUNNER_TEMP/build168.patch.gz" | sha256sum -c -
+          printf '%s  %s\n' '38610d42ba7ee45327315fbcb597816a76640224f847ac92667521d48ccda36b' "$RUNNER_TEMP/build168.patch.gz" | sha256sum -c -
           gzip -t "$RUNNER_TEMP/build168.patch.gz"
           gzip -dc "$RUNNER_TEMP/build168.patch.gz" > "$RUNNER_TEMP/build168.patch"
           patch --batch --forward --dry-run -p1 < "$RUNNER_TEMP/build168.patch"
