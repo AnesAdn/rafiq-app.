@@ -1,0 +1,174 @@
+/* Build 180 — balanced, theme-aware color layering for the Mushaf card.
+   Uses the app's live accent and heritage-gold tokens rather than fixed theme colors. */
+:root{
+  --b180-accent-soft:color-mix(in srgb,var(--ac) 11%,var(--b179-panel-bg));
+  --b180-accent-mist:color-mix(in srgb,var(--ac) 6%,var(--b179-hero-bg));
+  --b180-gold-soft:color-mix(in srgb,var(--gold,#b8892e) 10%,var(--b179-panel-bg));
+  --b180-gold-mist:color-mix(in srgb,var(--gold,#b8892e) 5%,var(--b179-hero-bg));
+  --b180-edge:color-mix(in srgb,var(--ac) 38%,var(--b179-border));
+  --b180-shadow:color-mix(in srgb,var(--ac) 12%,transparent);
+}
+:root[data-theme="dark"]{
+  --b180-accent-soft:color-mix(in srgb,var(--ac) 17%,var(--b179-panel-bg));
+  --b180-accent-mist:color-mix(in srgb,var(--ac) 8%,var(--b179-hero-bg));
+  --b180-gold-soft:color-mix(in srgb,var(--gold,#d9b25a) 13%,var(--b179-panel-bg));
+  --b180-gold-mist:color-mix(in srgb,var(--gold,#d9b25a) 7%,var(--b179-hero-bg));
+  --b180-edge:color-mix(in srgb,var(--ac) 43%,var(--b179-border));
+  --b180-shadow:color-mix(in srgb,var(--ac) 16%,transparent);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --b180-accent-soft:color-mix(in srgb,var(--ac) 17%,var(--b179-panel-bg));
+    --b180-accent-mist:color-mix(in srgb,var(--ac) 8%,var(--b179-hero-bg));
+    --b180-gold-soft:color-mix(in srgb,var(--gold,#d9b25a) 13%,var(--b179-panel-bg));
+    --b180-gold-mist:color-mix(in srgb,var(--gold,#d9b25a) 7%,var(--b179-hero-bg));
+    --b180-edge:color-mix(in srgb,var(--ac) 43%,var(--b179-border));
+    --b180-shadow:color-mix(in srgb,var(--ac) 16%,transparent);
+  }
+}
+:root[data-theme="dark"][data-bk="on"]{
+  --b180-accent-soft:color-mix(in srgb,var(--ac) 17%,#0b100c);
+  --b180-gold-soft:color-mix(in srgb,var(--gold,#d9b25a) 12%,#0b100c);
+  --b180-accent-mist:color-mix(in srgb,var(--ac) 7%,#050706);
+  --b180-gold-mist:color-mix(in srgb,var(--gold,#d9b25a) 5%,#050706);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"])[data-bk="on"]{
+    --b180-accent-soft:color-mix(in srgb,var(--ac) 17%,#0b100c);
+    --b180-gold-soft:color-mix(in srgb,var(--gold,#d9b25a) 12%,#0b100c);
+    --b180-accent-mist:color-mix(in srgb,var(--ac) 7%,#050706);
+    --b180-gold-mist:color-mix(in srgb,var(--gold,#d9b25a) 5%,#050706);
+  }
+}
+
+/* The whole card gets color from two controlled light sources, not a loud fill. */
+.q20-hero.b179-mode-aware.b180-balanced-color{
+  position:relative!important;
+  overflow:hidden!important;
+  background:
+    radial-gradient(ellipse at 100% 0%,var(--b180-accent-mist),transparent 42%),
+    radial-gradient(ellipse at 0% 100%,var(--b180-gold-mist),transparent 38%),
+    linear-gradient(145deg,var(--b179-hero-bg),color-mix(in srgb,var(--b179-hero-bg) 94%,var(--b179-panel-bg)))!important;
+  border-color:color-mix(in srgb,var(--b180-edge) 58%,var(--b179-border))!important;
+  box-shadow:var(--b179-elev),0 8px 24px var(--b180-shadow)!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color:before{
+  color:var(--gold,var(--ac))!important;
+  opacity:.075!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color:after{
+  height:3px!important;
+  background:linear-gradient(90deg,transparent 0%,var(--ac) 28%,var(--gold,#b8892e) 72%,transparent 100%)!important;
+  opacity:.95!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .q20-kitab-icon{
+  color:var(--ac)!important;
+  background:linear-gradient(145deg,var(--b180-accent-soft),var(--b180-gold-soft))!important;
+  border-color:var(--b180-edge)!important;
+  box-shadow:0 4px 14px var(--b180-shadow),var(--b179-inset)!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-edition-status{
+  color:var(--b179-ink)!important;
+  background:linear-gradient(110deg,var(--b180-accent-soft),var(--b180-gold-soft))!important;
+  border-color:var(--b180-edge)!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color h2{
+  text-shadow:0 1px 0 color-mix(in srgb,var(--b179-panel-bg) 60%,transparent)!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .q20-hero-bottom{
+  border-top-color:color-mix(in srgb,var(--gold,#b8892e) 25%,var(--b179-border))!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .q20-hero-ctas button:first-child{
+  background:linear-gradient(135deg,var(--b180-accent-soft),var(--b179-tile-bg))!important;
+  border-color:var(--b180-edge)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 3px 10px var(--b180-shadow)!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .q20-hero-ctas button:last-child{
+  background:linear-gradient(135deg,var(--b180-gold-soft),var(--b179-tile-bg))!important;
+  border-color:color-mix(in srgb,var(--gold,#b8892e) 34%,var(--b179-border))!important;
+}
+
+/* Reader settings panel: soft split tint helps separate it from the hero. */
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-control{
+  position:relative!important;
+  overflow:hidden!important;
+  background:
+    radial-gradient(ellipse at 100% 0%,var(--b180-accent-mist),transparent 55%),
+    radial-gradient(ellipse at 0% 100%,var(--b180-gold-mist),transparent 50%),
+    var(--b179-panel-bg)!important;
+  border-color:color-mix(in srgb,var(--b179-border) 72%,var(--b180-edge))!important;
+  box-shadow:var(--b179-inset),0 7px 18px rgba(0,0,0,.055)!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-heading small{
+  color:var(--ac)!important;
+  text-shadow:0 1px 0 var(--b179-panel-bg)!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-save-chip{
+  background:var(--b180-gold-mist)!important;
+  border-color:color-mix(in srgb,var(--gold,#b8892e) 28%,var(--b179-border))!important;
+}
+
+/* Two unselected choices receive different, very light tones; selection overrides both. */
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-option[data-b173-riw="hafs"]{
+  background:linear-gradient(145deg,var(--b180-accent-mist),var(--b179-tile-bg))!important;
+  border-color:color-mix(in srgb,var(--ac) 18%,var(--b179-border))!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-option[data-b173-riw="warsh"]{
+  background:linear-gradient(145deg,var(--b180-gold-mist),var(--b179-tile-bg))!important;
+  border-color:color-mix(in srgb,var(--gold,#b8892e) 23%,var(--b179-border))!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-option .b173-option-mark{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-option.is-current{
+  background:
+    radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--gold,#b8892e) 14%,transparent),transparent 60%),
+    linear-gradient(135deg,var(--b180-accent-soft),var(--b180-gold-soft))!important;
+  border:1.5px solid var(--ac)!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 10%,transparent),0 5px 15px var(--b180-shadow),var(--b179-inset)!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-option.is-current .b173-option-mark,
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-option.is-current .b173-option-state{
+  background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 72%,var(--gold,#b8892e)))!important;
+  border-color:transparent!important;
+  color:var(--b179-accent-ink,var(--b179-ink))!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-current{
+  background:linear-gradient(100deg,var(--b180-accent-mist),var(--b180-gold-mist))!important;
+  border-color:color-mix(in srgb,var(--ac) 28%,var(--b179-border))!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-current.is-warning{
+  background:linear-gradient(100deg,color-mix(in srgb,#c28a32 13%,var(--b179-panel-bg)),var(--b180-gold-mist))!important;
+  border-color:color-mix(in srgb,#c28a32 50%,var(--b179-border))!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-explain{
+  color:var(--b179-muted)!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-warsh-download .q20-warsh-tools{
+  background:
+    linear-gradient(135deg,var(--b180-gold-mist),var(--b180-accent-mist)),
+    var(--b179-tile-bg)!important;
+  border-color:color-mix(in srgb,var(--gold,#b8892e) 42%,var(--b179-border))!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-warsh-download #v7wd{
+  background:linear-gradient(120deg,var(--ac),color-mix(in srgb,var(--ac) 76%,var(--gold,#b8892e)))!important;
+  border-color:transparent!important;
+  box-shadow:0 4px 13px var(--b180-shadow)!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-control button:focus-visible{
+  outline:2px solid var(--ac)!important;
+  outline-offset:3px!important;
+}
+.q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-option.is-pending{
+  border-color:color-mix(in srgb,var(--gold,#b8892e) 65%,var(--b179-border))!important;
+  background:linear-gradient(135deg,var(--b180-gold-mist),var(--b180-accent-mist))!important;
+}
+
+@media(max-width:360px){
+  .q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-control{padding:8px!important}
+  .q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-option{min-height:82px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .q20-hero.b179-mode-aware.b180-balanced-color,
+  .q20-hero.b179-mode-aware.b180-balanced-color .b173-riwaya-option{transition:none!important}
+}
