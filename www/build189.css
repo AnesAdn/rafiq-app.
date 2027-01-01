@@ -163,3 +163,41 @@
   .q20-hero.b187-progress-enhanced .q20-hero-ctas button{min-height:41px!important;padding-inline:11px!important;font-size:12px!important}
 }
 @media(prefers-reduced-motion:reduce){.q20-hero.b187-progress-enhanced,.q20-hero.b187-progress-enhanced .q20-hero-ctas button{transition:none!important}}
+
+
+/* System-auto light mode: neutralize the dark selectors above when the OS is light.
+   Explicit in-app dark mode remains untouched. */
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="dark"]) .q20-hero.b187-progress-enhanced{
+    --b189-ink:#20372c;--b189-muted:#68796e;
+    --b189-edge:color-mix(in srgb,var(--b182-accent,#1d7655) 22%,#e1e6dc);
+    --b189-soft:color-mix(in srgb,var(--b182-accent,#1d7655) 7%,#fffefa);
+    --b189-panel:color-mix(in srgb,var(--b182-accent,#1d7655) 4%,#fffefa);
+    --b189-gold:#98733c;
+    background:
+      radial-gradient(ellipse at 96% 0%,color-mix(in srgb,var(--b182-accent,#1d7655) 13%,transparent),transparent 48%),
+      radial-gradient(ellipse at 4% 100%,color-mix(in srgb,#b28a48 9%,transparent),transparent 42%),
+      linear-gradient(142deg,#fffdf8 0%,color-mix(in srgb,var(--b182-accent,#1d7655) 4%,#f7faf6) 100%)!important;
+    box-shadow:0 14px 32px color-mix(in srgb,var(--b182-accent,#1d7655) 10%,transparent),inset 0 1px 0 rgba(255,255,255,.78)!important;
+  }
+  :root:not([data-theme="dark"]) .q20-hero.b187-progress-enhanced .q20-kitab-icon{
+    color:#80612f!important;background:linear-gradient(145deg,#fff8e7,color-mix(in srgb,#b28a48 11%,#f7f8ef))!important;
+    border-color:color-mix(in srgb,#b28a48 40%,var(--b189-edge))!important;
+  }
+  :root:not([data-theme="dark"]) .q20-hero.b187-progress-enhanced .b187-reading-progress{
+    border-color:color-mix(in srgb,var(--b182-accent,#1d7655) 20%,#e1e7df)!important;
+    background:linear-gradient(135deg,color-mix(in srgb,var(--b182-accent,#1d7655) 6%,#fff),color-mix(in srgb,#c4a66b 7%,#fffdf7))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 3px 10px rgba(42,62,48,.035)!important;
+  }
+  :root:not([data-theme="dark"]) .q20-hero.b187-progress-enhanced .b187-progress-mark{
+    color:#876632!important;background:linear-gradient(145deg,#fff7e5,#f5eddb)!important;border-color:#e6d7b5!important;
+  }
+  :root:not([data-theme="dark"]) .q20-hero.b187-progress-enhanced .b187-progress-percent{
+    color:var(--b189-primary)!important;background:color-mix(in srgb,var(--b182-accent,#1d7655) 8%,#fff)!important;
+    border-color:color-mix(in srgb,var(--b182-accent,#1d7655) 14%,#e6ebe4)!important;
+  }
+  :root:not([data-theme="dark"]) .q20-hero.b187-progress-enhanced .b187-progress-track{
+    background:color-mix(in srgb,var(--b182-accent,#1d7655) 10%,#dfe7df)!important;
+    box-shadow:inset 0 1px 2px rgba(29,54,38,.06)!important;
+  }
+}
