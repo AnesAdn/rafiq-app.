@@ -250,3 +250,5 @@ jobs:
 # Refresh Build 183 CI after updating the derived hue contract.
 
 # Refresh Build 183 after precise hue-contract check.
+
+# Register Build183 color-wash workflow trigger.
