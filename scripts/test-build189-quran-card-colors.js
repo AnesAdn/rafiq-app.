@@ -18,6 +18,7 @@ for (const token of [
   'radial-gradient(ellipse at 96% 0%', 'linear-gradient(142deg,#fffdf8',
   '.b187-reading-progress', '.b187-progress-mark', '.b187-progress-percent',
   'button#q20-resume:not([hidden])', 'button#q20-start',
+  'data-b187-started="true"', 'color:#e0c487!important',
   ':root[data-theme="dark"]', ':root[data-theme="dark"][data-bk="on"]',
   'prefers-reduced-motion:reduce', 'button:focus-visible', '@media(prefers-color-scheme:light)', ':root:not([data-theme="dark"])', 'b181-accent-linked.b182-vibrant.b184-premium-surface.b185-soft-accent.b186-card-finish.b187-progress-enhanced'
 ]) if (!css.includes(token)) fail('missing refined style or theme state: ' + token);
