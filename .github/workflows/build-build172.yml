@@ -52,7 +52,7 @@ jobs:
 
           cat ci/build172.patch.part* > "$RUNNER_TEMP/build172.patch.gz.b64"
           test "$(wc -c < "$RUNNER_TEMP/build172.patch.gz.b64" | tr -d ' ')" = "32788"
-          printf '%s  %s\\n' '1a9e21abc86d6fc5b47cc02a778755c0234b6a1967e6ff39b313feb80d1d9258' "$RUNNER_TEMP/build172.patch.gz.b64" | sha256sum -c -
+          printf '%s  %s\n' '1a9e21abc86d6fc5b47cc02a778755c0234b6a1967e6ff39b313feb80d1d9258' "$RUNNER_TEMP/build172.patch.gz.b64" | sha256sum -c -
           base64 -d "$RUNNER_TEMP/build172.patch.gz.b64" > "$RUNNER_TEMP/build172.patch.gz"
           printf '%s  %s\n' '89205813b5baab0c3a6f342196013267c620010213284c8008cada9556dd76cf' "$RUNNER_TEMP/build172.patch.gz" | sha256sum -c -
           gzip -t "$RUNNER_TEMP/build172.patch.gz"
