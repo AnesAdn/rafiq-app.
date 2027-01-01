@@ -82,9 +82,9 @@
 }
 .q20-hero.b187-progress-enhanced .q20-hero-ctas button#q20-resume:not([hidden]),
 .q20-hero.b187-progress-enhanced[data-b187-started="false"] .q20-hero-ctas button#q20-start{
-  color:#fff!important;
-  background:linear-gradient(135deg,var(--b189-primary),color-mix(in srgb,var(--b189-primary) 82%,#102b20))!important;
-  border:1px solid color-mix(in srgb,var(--b189-primary) 75%,#102b20)!important;
+  color:var(--b182-accent-ink,#fff)!important;
+  background:var(--b182-accent,#1d7655)!important;
+  border:1px solid color-mix(in srgb,var(--b182-accent,#1d7655) 82%,#102b20)!important;
   box-shadow:0 5px 13px color-mix(in srgb,var(--b182-accent,#1d7655) 18%,transparent),inset 0 1px 0 rgba(255,255,255,.16)!important;
 }
 .q20-hero.b187-progress-enhanced .q20-hero-ctas button#q20-start,
@@ -141,7 +141,7 @@
 :root:not([data-theme="light"]) .q20-hero.b187-progress-enhanced .q20-hero-ctas button#q20-resume:not([hidden]),
 :root[data-theme="dark"] .q20-hero.b187-progress-enhanced[data-b187-started="false"] .q20-hero-ctas button#q20-start,
 :root:not([data-theme="light"]) .q20-hero.b187-progress-enhanced[data-b187-started="false"] .q20-hero-ctas button#q20-start{
-  color:#fff!important;box-shadow:0 6px 16px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.14)!important;
+  color:var(--b182-accent-ink,#fff)!important;box-shadow:0 6px 16px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.14)!important;
 }
 
 /* AMOLED keeps a true-black frame with a restrained readable tile. */
