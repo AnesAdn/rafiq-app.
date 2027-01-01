@@ -237,3 +237,5 @@ jobs:
           retention-days: 30
 
 # Registered workflow trigger refresh for Build 177.
+
+# Refresh Build 177 workflow registration.
