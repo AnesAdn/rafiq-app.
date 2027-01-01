@@ -265,3 +265,5 @@ jobs:
 # Rebuild after correcting explicit dark-mode selector syntax and override specificity.
 
 # Rebuild after adding contrast-aware CTA text for bright accent colors.
+
+# Rebuild after dark-mode contrast refinement of the secondary Quran action.
