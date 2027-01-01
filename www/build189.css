@@ -222,7 +222,18 @@
   box-shadow:0 1px 8px color-mix(in srgb,var(--b182-accent,#1d7655) 14%,transparent)!important;
   opacity:.82!important;
 }
-:root[data-theme="dark"] .q20-hero.b181-accent-linked.b182-vibrant.b184-premium-surface.b185-soft-accent.b186-card-finish.b187-progress-enhanced,
+:root[data-theme="dark"] .q20-hero.b181-accent-linked.b182-vibrant.b184-premium-surface.b185-soft-accent.b186-card-finish.b187-progress-enhanced{
+  color:var(--b189-ink)!important;
+  background:
+    radial-gradient(ellipse at 96% 0%,color-mix(in srgb,var(--b182-accent,#55c99a) 17%,transparent),transparent 48%),
+    radial-gradient(ellipse at 5% 100%,rgba(190,155,91,.055),transparent 42%),
+    linear-gradient(142deg,#101a14 0%,color-mix(in srgb,var(--b182-accent,#55c99a) 7%,#0d1510) 100%)!important;
+  border:1px solid var(--b189-edge)!important;
+  box-shadow:0 16px 36px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+:root[data-theme="dark"] .q20-hero.b181-accent-linked.b182-vibrant.b184-premium-surface.b185-soft-accent.b186-card-finish.b187-progress-enhanced:before{
+  color:var(--b189-gold)!important;opacity:.08!important;
+}
 @media(prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .q20-hero.b181-accent-linked.b182-vibrant.b184-premium-surface.b185-soft-accent.b186-card-finish.b187-progress-enhanced{
     color:var(--b189-ink)!important;
