@@ -1,0 +1,166 @@
+/* Build 178 — calm Mushaf surface with a restrained, live application accent. */
+:root{
+  --b178-surface:var(--card,#fff);
+  --b178-base:var(--bg,#f6f3ea);
+  --b178-ink:var(--tx,#1d2b24);
+  --b178-muted:var(--mut,#6b7a72);
+  --b178-accent:var(--ac,#1f7a5a);
+  --b178-soft:var(--acs,#e1f1ea);
+}
+
+.q20-hero.b178-theme-polish{
+  position:relative!important;
+  overflow:hidden!important;
+  padding:16px 15px 14px!important;
+  color:var(--b178-ink)!important;
+  background:
+    radial-gradient(ellipse at 96% 0%,color-mix(in srgb,var(--b178-accent) 13%,transparent),transparent 46%),
+    linear-gradient(155deg,color-mix(in srgb,var(--b178-surface) 96%,var(--b178-accent) 4%),var(--b178-surface) 78%)!important;
+  border:1px solid color-mix(in srgb,var(--b178-accent) 34%,var(--bd,#e3ded0))!important;
+  box-shadow:0 10px 24px rgba(0,0,0,.10),inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent)!important;
+  transition:background .22s ease,border-color .22s ease,box-shadow .22s ease!important;
+}
+.q20-hero.b178-theme-polish:before{
+  color:var(--b178-accent)!important;
+  opacity:.045!important;
+}
+.q20-hero.b178-theme-polish:after{
+  content:""!important;
+  position:absolute!important;
+  z-index:2!important;
+  top:0!important;
+  inset-inline:18px!important;
+  height:3px!important;
+  border-radius:0 0 99px 99px!important;
+  background:linear-gradient(90deg,transparent,var(--b178-accent),transparent)!important;
+  opacity:.82!important;
+  pointer-events:none!important;
+}
+.q20-hero.b178-theme-polish .q20-hero-top small{color:var(--b178-muted)!important}
+.q20-hero.b178-theme-polish .q20-hero-top b{color:var(--b178-ink)!important;font-weight:900!important}
+.q20-hero.b178-theme-polish .q20-kitab-icon{
+  color:var(--b178-accent)!important;
+  border-color:color-mix(in srgb,var(--b178-accent) 26%,var(--bd))!important;
+  background:var(--b178-soft)!important;
+}
+.q20-hero.b178-theme-polish h2{margin:14px 0 3px!important;color:var(--b178-ink)!important;font-size:18px!important}
+.q20-hero.b178-theme-polish>p{color:var(--b178-muted)!important;line-height:1.85!important}
+.q20-hero.b178-theme-polish .b173-edition-status{
+  color:var(--b178-accent)!important;
+  background:color-mix(in srgb,var(--b178-accent) 9%,var(--b178-surface))!important;
+  border-color:color-mix(in srgb,var(--b178-accent) 38%,var(--bd))!important;
+}
+.q20-hero.b178-theme-polish .q20-hero-bottom{border-top-color:var(--bd)!important}
+.q20-hero.b178-theme-polish .q20-hero-bottom small{color:var(--b178-muted)!important}
+.q20-hero.b178-theme-polish .q20-hero-bottom b{color:var(--b178-ink)!important}
+.q20-hero.b178-theme-polish .q20-hero-ctas button{
+  min-height:38px!important;
+  border:1px solid color-mix(in srgb,var(--b178-accent) 28%,var(--bd))!important;
+  background:var(--b178-base)!important;
+  color:var(--b178-accent)!important;
+  box-shadow:none!important;
+}
+.q20-hero.b178-theme-polish .q20-hero-ctas button:first-child{
+  background:var(--b178-soft)!important;
+  border-color:color-mix(in srgb,var(--b178-accent) 42%,var(--bd))!important;
+  color:var(--b178-accent)!important;
+}
+
+.q20-hero.b178-theme-polish .b173-riwaya-control{
+  margin-top:11px!important;
+  padding:10px!important;
+  border:1px solid var(--bd)!important;
+  border-radius:16px!important;
+  background:color-mix(in srgb,var(--b178-accent) 4%,var(--b178-surface))!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 18%,transparent)!important;
+}
+.q20-hero.b178-theme-polish .b173-riwaya-heading small{color:var(--b178-accent)!important}
+.q20-hero.b178-theme-polish .b173-riwaya-heading b{color:var(--b178-ink)!important}
+.q20-hero.b178-theme-polish .b173-save-chip{
+  border-color:var(--bd)!important;
+  background:var(--b178-base)!important;
+  color:var(--b178-muted)!important;
+}
+.q20-hero.b178-theme-polish .b173-riwaya-options{gap:8px!important}
+.q20-hero.b178-theme-polish .b173-riwaya-option{
+  min-height:86px!important;
+  padding:9px!important;
+  border:1px solid var(--bd)!important;
+  border-radius:13px!important;
+  background:var(--b178-base)!important;
+  color:var(--b178-ink)!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent)!important;
+}
+.q20-hero.b178-theme-polish .b173-riwaya-option strong{color:var(--b178-ink)!important;font-size:12px!important}
+.q20-hero.b178-theme-polish .b173-riwaya-option>small{color:var(--b178-muted)!important}
+.q20-hero.b178-theme-polish .b173-option-mark{
+  color:var(--b178-accent)!important;
+  border-color:color-mix(in srgb,var(--b178-accent) 28%,var(--bd))!important;
+  background:var(--b178-soft)!important;
+}
+.q20-hero.b178-theme-polish .b173-option-state{
+  color:var(--b178-muted)!important;
+  border-color:var(--bd)!important;
+  background:var(--b178-surface)!important;
+}
+.q20-hero.b178-theme-polish .b173-riwaya-option.is-current{
+  border:1.5px solid var(--b178-accent)!important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--b178-accent) 12%,var(--b178-surface)),var(--b178-soft))!important;
+  color:var(--b178-ink)!important;
+  box-shadow:0 3px 10px color-mix(in srgb,var(--b178-accent) 12%,transparent),inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+.q20-hero.b178-theme-polish .b173-riwaya-option.is-current strong,
+.q20-hero.b178-theme-polish .b173-riwaya-option.is-current>small{color:var(--b178-ink)!important}
+.q20-hero.b178-theme-polish .b173-riwaya-option.is-current .b173-option-mark,
+.q20-hero.b178-theme-polish .b173-riwaya-option.is-current .b173-option-state{
+  border-color:var(--b178-accent)!important;
+  background:var(--b178-accent)!important;
+  color:var(--b178-soft)!important;
+}
+.q20-hero.b178-theme-polish .b173-riwaya-option.is-pending{
+  border-style:dashed!important;
+  border-color:color-mix(in srgb,var(--b178-accent) 62%,var(--bd))!important;
+  background:color-mix(in srgb,var(--b178-accent) 7%,var(--b178-base))!important;
+}
+.q20-hero.b178-theme-polish .b173-riwaya-option.is-switching{opacity:.66!important}
+.q20-hero.b178-theme-polish .b173-riwaya-current{
+  margin-top:8px!important;
+  padding:7px 9px!important;
+  border:1px solid color-mix(in srgb,var(--b178-accent) 22%,var(--bd))!important;
+  background:color-mix(in srgb,var(--b178-accent) 7%,var(--b178-surface))!important;
+  color:var(--b178-ink)!important;
+}
+.q20-hero.b178-theme-polish .b173-riwaya-current.is-warning{
+  border-color:#c28a32!important;
+  background:color-mix(in srgb,#c28a32 12%,var(--b178-surface))!important;
+  color:var(--b178-ink)!important;
+}
+.q20-hero.b178-theme-polish .b173-riwaya-explain{color:var(--b178-muted)!important}
+.q20-hero.b178-theme-polish .b173-riwaya-feedback{color:var(--b178-accent)!important}
+.q20-hero.b178-theme-polish .b173-warsh-download .q20-warsh-tools{
+  padding:8px!important;
+  border:1px dashed color-mix(in srgb,var(--b178-accent) 46%,var(--bd))!important;
+  background:color-mix(in srgb,var(--b178-accent) 5%,var(--b178-base))!important;
+}
+.q20-hero.b178-theme-polish .b173-warsh-download #v7wd{
+  min-height:44px!important;
+  border:1px solid var(--b178-accent)!important;
+  border-radius:11px!important;
+  background:var(--b178-accent)!important;
+  color:var(--b178-soft)!important;
+  box-shadow:0 3px 9px color-mix(in srgb,var(--b178-accent) 18%,transparent)!important;
+}
+.q20-hero.b178-theme-polish .b173-warsh-download #v7wm{color:var(--b178-muted)!important}
+.q20-hero.b178-theme-polish .b173-riwaya-control button:focus-visible{outline:2px solid var(--b178-accent)!important;outline-offset:3px!important}
+
+@media(max-width:360px){
+  .q20-hero.b178-theme-polish{padding:14px 12px 12px!important}
+  .q20-hero.b178-theme-polish .b173-riwaya-control{padding:8px!important}
+  .q20-hero.b178-theme-polish .b173-riwaya-option{min-height:82px!important;padding:7px!important}
+  .q20-hero.b178-theme-polish .b173-riwaya-option strong{font-size:11px!important}
+}
+@media(min-width:600px){
+  .q20-hero.b178-theme-polish .b173-riwaya-option{min-height:94px!important;padding:11px!important}
+  .q20-hero.b178-theme-polish .b173-riwaya-option strong{font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){.q20-hero.b178-theme-polish{transition:none!important}}

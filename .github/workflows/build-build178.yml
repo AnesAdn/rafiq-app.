@@ -35,7 +35,7 @@ jobs:
           run-id: 53140739465
           path: ${{runner.temp }}/build177
 
-      - name: Apply Build 178 changes
+      - name: Apply Build 178 source files
         shell: bash
         run: |
           set -euo pipefail
@@ -46,19 +46,12 @@ jobs:
           PROJECT="$(dirname "$(find "$RUNNER_TEMP/source" -type f -name package.json -not -path '*/node_modules/*' -print -quit)")"
           test -n "$PROJECT"
           echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
-          cat ci/build178.patch.gz.b64.part* > "$RUNNER_TEMP/build178.patch.gz.b64"
-          printf '%s  %s\n' '5729589859ce75256ca85c1e88e4ea444fb6ae4458dac15890f519c293e582b8' "$RUNNER_TEMP/build178.patch.gz.b64" | sha256sum -c -
-          base64 -d "$RUNNER_TEMP/build178.patch.gz.b64" > "$RUNNER_TEMP/build178.patch.gz"
-          printf '%s  %s\n' '86c04369eaf53d944017b8f93561bdf90a164bbf6139bf3e8be884646e94aa6a' "$RUNNER_TEMP/build178.patch.gz" | sha256sum -c -
-          gzip -t "$RUNNER_TEMP/build178.patch.gz"
-          gzip -dc "$RUNNER_TEMP/build178.patch.gz" > "$RUNNER_TEMP/build178.patch"
           cd "$PROJECT"
           HAFS=1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f
           WARSH=1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf
           test "$(sha256sum www/quran-data.js | cut -d' ' -f1)" = "$HAFS"
           test "$(sha256sum www/warsh-data.js | cut -d' ' -f1)" = "$WARSH"
-          patch --batch --forward --dry-run -p1 < "$RUNNER_TEMP/build178.patch"
-          patch --batch --forward -p1 < "$RUNNER_TEMP/build178.patch"
+          python3 "$GITHUB_WORKSPACE/ci/apply-build178.py" "$PROJECT" "$GITHUB_WORKSPACE/ci/build178-files"
           test "$(sha256sum www/quran-data.js | cut -d' ' -f1)" = "$HAFS"
           test "$(sha256sum www/warsh-data.js | cut -d' ' -f1)" = "$WARSH"
           node -e "const p=require('./package.json');if(p.release?.androidVersionCode!==178||p.release?.androidVersionName!=='v1')process.exit(1);console.log('v1 / 178 confirmed')"
