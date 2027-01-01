@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const root=path.resolve(__dirname,'..');
+const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const fail=m=>{throw new Error('Build180 calculated Mushaf color contract: '+m);};
+const pkg=JSON.parse(read('package.json')),html=read('www/index.html'),css=read('www/build180.css'),js=read('www/build180.js');
+if(pkg.release?.androidVersionCode!==180||pkg.release?.androidVersionName!=='v1')fail('release identity must be v1 / 180');
+if(!pkg.scripts.verify.includes('test-build180-calculated-colors.js'))fail('test is not part of npm run verify');
+if(!html.includes('href="build180.css"')||!html.includes('src="build180.js"'))fail('Build180 files not loaded');
+for(const t of ['--b180-gold','#a67c32','#d8b667','--b180-jade','#378d68','#65b58d','[data-b173-riw="hafs"]','[data-b173-riw="warsh"]','.b173-riwaya-option.is-current','.b173-warsh-download #v7wd','linear-gradient(90deg,transparent,var(--b180-gold) 18%,var(--ac) 53%,var(--b180-jade) 82%,transparent)'])if(!css.includes(t))fail('missing calculated color detail: '+t);
+for(const t of ["root.getAttribute('data-theme')","root.getAttribute('data-ac')","root.getAttribute('data-bk')","--b180-accent-ink","__rafiqGetMushafColorHealth"])if(!js.includes(t))fail('live palette integration missing: '+t);
+if(!css.includes(':root[data-theme="dark"]')||!css.includes(':root[data-theme="dark"][data-bk="on"]')||!css.includes('#fffdf7')||!css.includes('#050706'))fail('light/dark/AMOLED palette coverage missing');
+if(!css.includes('color:var(--b180-ink)!important'))fail('theme text color guard missing');
+const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex');
+if(hash('www/quran-data.js')!=='1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f')fail('Hafs dataset changed');
+if(hash('www/warsh-data.js')!=='1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf')fail('Warsh dataset changed');
+console.log('Build180 passed: balanced accent/gold/jade palette, separate light/dark/AMOLED surfaces, distinct Hafs/Warsh idle tints, active selection, download CTA, and unchanged Quran datasets.');
