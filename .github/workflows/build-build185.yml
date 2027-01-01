@@ -254,3 +254,5 @@ jobs:
 # Register Build185 color-wash workflow trigger.
 
 # Register Build185 premium Mushaf workflow trigger.
+
+# Trigger Build 185 after all source patches have landed.
