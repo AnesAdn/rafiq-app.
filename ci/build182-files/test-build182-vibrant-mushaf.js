@@ -8,7 +8,7 @@ if(!html.includes('href="build182.css"')||!html.includes('src="build182.js"'))fa
 for(const t of ['--b182-accent','--b182-harmony-a','--b182-harmony-b','.q20-hero.b181-accent-linked.b182-vibrant',
  '.b173-riwaya-option[data-b173-riw="hafs"]','.b173-riwaya-option[data-b173-riw="warsh"]','.b173-riwaya-option.is-current',
  '.b173-warsh-download #v7wd','var(--b182-harmony-a)','var(--b182-harmony-b)'])if(!css.includes(t))fail('missing colorful component '+t);
-for(const t of ["getPropertyValue('--ac')","root.getAttribute('data-ac')","data-theme","data-bk","new MutationObserver","shade(x[0]+27","shade(x[0]-29)","__rafiqGetMushafVibrantHealth"])if(!js.includes(t))fail('dynamic accent behavior missing '+t);
+for(const t of ["getPropertyValue('--ac')","root.getAttribute('data-ac')","data-theme","data-bk","new MutationObserver","shade(x[0]+27,","shade(x[0]-29,","__rafiqGetMushafVibrantHealth"])if(!js.includes(t))fail('dynamic accent behavior missing '+t);
 if(!css.includes(':root[data-theme="dark"]')||!css.includes(':root[data-theme="dark"][data-bk="on"]'))fail('dark/AMOLED variants missing');
 const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex');
 if(hash('www/quran-data.js')!=='1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f')fail('Hafs dataset changed');
