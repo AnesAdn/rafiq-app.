@@ -18,7 +18,7 @@ for (const token of [
   '.b187-reading-progress', '.b187-progress-mark', '.b187-progress-percent',
   'button#q20-resume:not([hidden])', 'button#q20-start',
   ':root[data-theme="dark"]', ':root[data-theme="dark"][data-bk="on"]',
-  'prefers-reduced-motion:reduce', 'button:focus-visible', '@media(prefers-color-scheme:light)', ':root:not([data-theme="dark"])'
+  'prefers-reduced-motion:reduce', 'button:focus-visible', '@media(prefers-color-scheme:light)', ':root:not([data-theme="dark"])', 'b181-accent-linked.b182-vibrant.b184-premium-surface.b185-soft-accent.b186-card-finish.b187-progress-enhanced'
 ]) if (!css.includes(token)) fail('missing refined style or theme state: ' + token);
 if (/var\(--b182-harmony-a[^;]*var\(--b182-harmony-b/.test(css)) fail('reading resume and progress should not use competing rainbow gradients');
 if (!progressJs.includes("resume.textContent = position ? 'تابع من الآية '")) fail('resume action text/behavior must remain unchanged');
