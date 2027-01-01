@@ -3,7 +3,7 @@ name: Build 187 - lock-screen adhan actions, Mushaf synchronization and refined 
 on:
   push:
     branches:
-      - review/build187-lockscreen-reader-card
+      - review/build187-reader-progress-adhan
     paths:
       - .github/workflows/build-build187.yml
 
