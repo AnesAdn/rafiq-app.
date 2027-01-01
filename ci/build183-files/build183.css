@@ -1,0 +1,82 @@
+/* Build183: visible accent-derived wash over the complete Mushaf card. */
+:root{
+ --b183-top:color-mix(in srgb,var(--b182-accent,#1f7a5a) 20%,#fffdf9);
+ --b183-mid:color-mix(in srgb,var(--b182-harmony-a,#3d95ae) 13%,#fffefa);
+ --b183-low:color-mix(in srgb,var(--b182-harmony-b,#a85f9c) 12%,#fffafc);
+ --b183-panel:color-mix(in srgb,var(--b182-accent,#1f7a5a) 11%,#fff);
+ --b183-glow:color-mix(in srgb,var(--b182-accent,#1f7a5a) 50%,transparent);
+ --b183-glow-a:color-mix(in srgb,var(--b182-harmony-a,#3d95ae) 38%,transparent);
+ --b183-glow-b:color-mix(in srgb,var(--b182-harmony-b,#a85f9c) 30%,transparent);
+}
+:root[data-theme="dark"]{
+ --b183-top:color-mix(in srgb,var(--b182-accent,#4cc79a) 32%,#0b1510);
+ --b183-mid:color-mix(in srgb,var(--b182-harmony-a,#51b3d0) 23%,#101914);
+ --b183-low:color-mix(in srgb,var(--b182-harmony-b,#d181c0) 20%,#151018);
+ --b183-panel:color-mix(in srgb,var(--b182-accent,#4cc79a) 17%,#111b15);
+ --b183-glow:color-mix(in srgb,var(--b182-accent,#4cc79a) 56%,transparent);
+ --b183-glow-a:color-mix(in srgb,var(--b182-harmony-a,#51b3d0) 43%,transparent);
+ --b183-glow-b:color-mix(in srgb,var(--b182-harmony-b,#d181c0) 35%,transparent);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --b183-top:color-mix(in srgb,var(--b182-accent,#4cc79a) 32%,#0b1510);
+ --b183-mid:color-mix(in srgb,var(--b182-harmony-a,#51b3d0) 23%,#101914);
+ --b183-low:color-mix(in srgb,var(--b182-harmony-b,#d181c0) 20%,#151018);
+ --b183-panel:color-mix(in srgb,var(--b182-accent,#4cc79a) 17%,#111b15);
+ --b183-glow:color-mix(in srgb,var(--b182-accent,#4cc79a) 56%,transparent);
+ --b183-glow-a:color-mix(in srgb,var(--b182-harmony-a,#51b3d0) 43%,transparent);
+ --b183-glow-b:color-mix(in srgb,var(--b182-harmony-b,#d181c0) 35%,transparent);
+}}
+:root[data-theme="dark"][data-bk="on"]{
+ --b183-top:color-mix(in srgb,var(--b182-accent,#4cc79a) 23%,#020403);
+ --b183-mid:color-mix(in srgb,var(--b182-harmony-a,#51b3d0) 17%,#050a07);
+ --b183-low:color-mix(in srgb,var(--b182-harmony-b,#d181c0) 15%,#08070a);
+ --b183-panel:color-mix(in srgb,var(--b182-accent,#4cc79a) 14%,#070b08);
+ --b183-glow:color-mix(in srgb,var(--b182-accent,#4cc79a) 47%,transparent);
+ --b183-glow-a:color-mix(in srgb,var(--b182-harmony-a,#51b3d0) 34%,transparent);
+ --b183-glow-b:color-mix(in srgb,var(--b182-harmony-b,#d181c0) 27%,transparent);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"])[data-bk="on"]{
+ --b183-top:color-mix(in srgb,var(--b182-accent,#4cc79a) 23%,#020403);
+ --b183-mid:color-mix(in srgb,var(--b182-harmony-a,#51b3d0) 17%,#050a07);
+ --b183-low:color-mix(in srgb,var(--b182-harmony-b,#d181c0) 15%,#08070a);
+ --b183-panel:color-mix(in srgb,var(--b182-accent,#4cc79a) 14%,#070b08);
+ --b183-glow:color-mix(in srgb,var(--b182-accent,#4cc79a) 47%,transparent);
+ --b183-glow-a:color-mix(in srgb,var(--b182-harmony-a,#51b3d0) 34%,transparent);
+ --b183-glow-b:color-mix(in srgb,var(--b182-harmony-b,#d181c0) 27%,transparent);
+}}
+.q20-hero.b182-vibrant.b183-background-tint{
+ background:
+  radial-gradient(ellipse at 98% 4%,var(--b183-glow),transparent 48%),
+  radial-gradient(ellipse at 3% 78%,var(--b183-glow-a),transparent 51%),
+  radial-gradient(ellipse at 83% 100%,var(--b183-glow-b),transparent 44%),
+  linear-gradient(138deg,var(--b183-top),var(--b183-mid) 52%,var(--b183-low))!important;
+ border-color:color-mix(in srgb,var(--b182-accent) 56%,var(--b182-line))!important;
+ box-shadow:0 17px 42px color-mix(in srgb,var(--b182-accent) 24%,transparent),
+   0 0 0 1px color-mix(in srgb,var(--b182-harmony-a) 18%,transparent),
+   inset 0 1px 0 var(--b182-glass)!important;
+ transition:background .26s ease,border-color .26s ease,box-shadow .26s ease!important;
+}
+.q20-hero.b182-vibrant.b183-background-tint:before{
+ color:var(--b182-harmony-a)!important;opacity:.20!important;
+ text-shadow:0 0 28px var(--b183-glow-a),0 0 46px var(--b183-glow-b)!important;
+}
+.q20-hero.b182-vibrant.b183-background-tint:after{
+ background:linear-gradient(90deg,transparent,var(--b182-harmony-b),var(--b182-accent) 48%,var(--b182-harmony-a),transparent)!important;
+ box-shadow:0 2px 18px var(--b183-glow)!important;
+}
+.q20-hero.b182-vibrant.b183-background-tint .b173-riwaya-control{
+ background:
+  radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--b182-accent) 18%,transparent),transparent 58%),
+  linear-gradient(135deg,var(--b183-panel),color-mix(in srgb,var(--b182-harmony-a) 10%,var(--b182-panel)) 55%,color-mix(in srgb,var(--b182-harmony-b) 9%,var(--b182-panel)))!important;
+ border-color:color-mix(in srgb,var(--b182-accent) 48%,var(--b182-line))!important;
+ box-shadow:inset 0 1px 0 var(--b182-glass),0 8px 22px color-mix(in srgb,var(--b182-accent) 12%,transparent)!important;
+}
+.q20-hero.b182-vibrant.b183-background-tint .q20-hero-top b,
+.q20-hero.b182-vibrant.b183-background-tint h2,
+.q20-hero.b182-vibrant.b183-background-tint .q20-hero-bottom b,
+.q20-hero.b182-vibrant.b183-background-tint .b173-riwaya-heading b{color:var(--b182-ink)!important}
+.q20-hero.b182-vibrant.b183-background-tint>p,
+.q20-hero.b182-vibrant.b183-background-tint .q20-hero-top small,
+.q20-hero.b182-vibrant.b183-background-tint .q20-hero-bottom small,
+.q20-hero.b182-vibrant.b183-background-tint .b173-riwaya-explain{color:var(--b182-muted)!important}
+@media(prefers-reduced-motion:reduce){.q20-hero.b182-vibrant.b183-background-tint{transition:none!important}}
