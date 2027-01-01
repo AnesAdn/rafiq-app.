@@ -244,3 +244,5 @@ jobs:
           path: Build176-automated-tests.log
           if-no-files-found: error
           retention-days: 30
+
+# Registered workflow trigger refresh for Build 176.
