@@ -1,4 +1,5 @@
 name: Build 173 - Clear Hafs and Warsh selector APK
+# Re-run trigger after registering the workflow.
 
 on:
   push:
