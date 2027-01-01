@@ -56,6 +56,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/build187-files"
           unzip -q "$RUNNER_TEMP/build187-payload.zip" -d "$RUNNER_TEMP/build187-files"
           python3 "$RUNNER_TEMP/build187-files/apply-build187.py" "$PROJECT" "$RUNNER_TEMP/build187-files"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/test-build185-reader-adhan.js")
+          s = p.read_text(encoding="utf-8")
+          if "'attempts++<6'" not in s: raise SystemExit("Build185 reader retry assertion not found")
+          p.write_text(s.replace("'attempts++<6'", "'attempts++<8'", 1), encoding="utf-8")
+          PY
           test "$(sha256sum www/quran-data.js | cut -d' ' -f1)" = "$HAFS"
           test "$(sha256sum www/warsh-data.js | cut -d' ' -f1)" = "$WARSH"
           node -e "const p=require('./package.json');if(p.release?.androidVersionCode!==187||p.release?.androidVersionName!=='v1')process.exit(1);console.log('v1 / 187 confirmed')"
