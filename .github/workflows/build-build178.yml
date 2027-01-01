@@ -46,7 +46,7 @@ jobs:
           PROJECT="$(dirname "$(find "$RUNNER_TEMP/source" -type f -name package.json -not -path '*/node_modules/*' -print -quit)")"
           test -n "$PROJECT"
           echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
-          cat ci/build178.patch.gz.b64.part000 > "$RUNNER_TEMP/build178.patch.gz.b64"
+          cat ci/build178.patch.gz.b64.part* > "$RUNNER_TEMP/build178.patch.gz.b64"
           printf '%s  %s\n' '3ae3b050fec4df7d9fb7f6616cf71451e32d2cd4aee3281122eac9123975b045' "$RUNNER_TEMP/build178.patch.gz.b64" | sha256sum -c -
           base64 -d "$RUNNER_TEMP/build178.patch.gz.b64" > "$RUNNER_TEMP/build178.patch.gz"
           printf '%s  %s\n' '25cd98eeb9d400a6424cf817c44b0ff2b7917e2218e9d4b00d2d9c68a6535670' "$RUNNER_TEMP/build178.patch.gz" | sha256sum -c -
