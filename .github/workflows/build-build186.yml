@@ -188,9 +188,9 @@ jobs:
           cat > Build186-validation.txt <<EOF
           Rafiq Al-Muslim — Build 186
           Package: com.muslimpartnerstudio.rafiqalmuslim2
-          versionCode: 185
+          versionCode: 186
           versionName: v1
-          Base source: verified Build 185 artifact (run 53154751792)
+          Base source: verified Build 185 source artifact (workflow run 53154751792)
           Changes: lock-screen BroadcastReceiver stop/volume actions; public notification actions; foreground adhan service cleanup; corrected selected-ayah focus state and page navigation race guard; accent-derived Mushaf card finish with light/dark/AMOLED surfaces; unchanged Quran datasets
           Hafs SHA-256: 1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f
           Warsh SHA-256: 1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf
