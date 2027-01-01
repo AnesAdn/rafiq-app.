@@ -54,7 +54,7 @@ jobs:
           python3 "$GITHUB_WORKSPACE/ci/apply-build181.py" "$PROJECT" "$GITHUB_WORKSPACE/ci/build181-files"
           test "$(sha256sum www/quran-data.js | cut -d' ' -f1)" = "$HAFS"
           test "$(sha256sum www/warsh-data.js | cut -d' ' -f1)" = "$WARSH"
-          node -e "const p=require('./package.json');if(p.release?.androidVersionCode!==180||p.release?.androidVersionName!=='v1')process.exit(1);console.log('v1 / 181 confirmed')"
+          node -e "const p=require('./package.json');if(p.release?.androidVersionCode!==181||p.release?.androidVersionName!=='v1')process.exit(1);console.log('v1 / 181 confirmed')"
 
       - name: Install dependencies and run complete verification
         working-directory: ${{env.PROJECT }}
