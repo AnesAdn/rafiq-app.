@@ -26,20 +26,20 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Download verified Build 185 source
+      - name: Download verified Build 184 source
         uses: actions/download-artifact@v4
         with:
-          name: rafiq-almuslim-build185-source
+          name: rafiq-almuslim-build184-source
           github-token: ${{secrets.GITHUB_TOKEN }}
           repository: ${{github.repository }}
           run-id: 53152658993
-          path: ${{runner.temp }}/build185
+          path: ${{runner.temp }}/build184
 
       - name: Apply Build 185 reader, card and adhan controls
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="$(find "$RUNNER_TEMP/build185" -name 'app2_build185.zip' -print -quit)"
+          ZIP="$(find "$RUNNER_TEMP/build184" -name 'app2_build184.zip' -print -quit)"
           test -n "$ZIP"
           mkdir -p "$RUNNER_TEMP/source"
           unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
