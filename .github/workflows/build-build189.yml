@@ -261,3 +261,5 @@ jobs:
 # Refresh Build 189 workflow registration after normalizing its CSS assertion.
 
 # Rebuild after adding system-auto light palette isolation.
+
+# Rebuild after correcting explicit dark-mode selector syntax and override specificity.
