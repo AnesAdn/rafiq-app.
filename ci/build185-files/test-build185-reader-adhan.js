@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),root=path.resolve(__dirname,'..');
+const read=f=>fs.readFileSync(path.join(root,f),'utf8'),fail=m=>{throw new Error('Build185 reader/adhan: '+m)};
+const pkg=JSON.parse(read('package.json')),html=read('www/index.html'),css=read('www/build185.css'),js=read('www/build185.js'),service=read('native-assets/adhan/AdhanService.java.tpl');
+if(pkg.release?.androidVersionCode!==185||pkg.release?.androidVersionName!=='v1')fail('release must be v1 / 185');
+if(!pkg.scripts.verify.includes('test-build185-reader-adhan.js'))fail('test missing from full verification');
+if(!html.includes('href="build185.css"')||!html.includes('src="build185.js"'))fail('soft accent assets not loaded');
+for(const token of ['--b185-wash:color-mix(in srgb,var(--b182-accent','12%,#fffdf8','--b185-wash2',':root[data-theme="dark"]',':root[data-theme="dark"][data-bk="on"]','.q20-hero.b184-premium-surface.b185-soft-accent'])if(!css.includes(token))fail('missing light app-accent background: '+token);
+for(const token of ['MutationObserver','data-theme','data-ac','data-bk','b185-soft-accent'])if(!js.includes(token))fail('theme reactivity missing: '+token);
+for(const token of ['focusRequest=0','p=Math.floor(Number(p)||1)','request!==focusRequest','attempts++<4','focusRequest++;try{window.dispatchEvent(new Event("rafiqmushafclosed"))'])if(!html.includes(token))fail('reader race/page/close guard missing: '+token);
+for(const token of ['"STOP"','"LOWER_VOLUME"','"NORMAL_VOLUME"','setVolume(lowered ? 0.35f : 1.0f','"إيقاف الأذان"','lowered ? "استعادة الصوت" : "خفض الصوت"','updatePlaybackNotification(lowered)'])if(!service.includes(token))fail('adhan action missing: '+token);
+const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex');
+if(hash('www/quran-data.js')!=='1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f')fail('Hafs data changed');
+if(hash('www/warsh-data.js')!=='1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf')fail('Warsh data changed');
+console.log('Build185 passed: subtle live app-accent card tint, light/dark/AMOLED, stale ayah-focus race protection, integer page normalization, notification stop/lower/restore-volume actions, unchanged Hafs/Warsh datasets.');
