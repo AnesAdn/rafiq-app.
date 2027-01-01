@@ -14,6 +14,7 @@ if (!pkg.scripts.verify.includes('test-build189-quran-card-colors.js')) fail('te
 for (const token of [
   '.q20-hero.b187-progress-enhanced',
   '--b189-ink:#20372c', '--b189-muted:#68796e', '--b189-primary:var(--b182-deep',
+  'var(--b182-accent-ink,#fff)', 'background:var(--b182-accent,#1d7655)!important;',
   'radial-gradient(ellipse at 96% 0%', 'linear-gradient(142deg,#fffdf8',
   '.b187-reading-progress', '.b187-progress-mark', '.b187-progress-percent',
   'button#q20-resume:not([hidden])', 'button#q20-start',
