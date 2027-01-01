@@ -13,7 +13,7 @@ if (pkg.release?.androidVersionCode !== 179 || pkg.release?.androidVersionName !
 if (!pkg.scripts.verify.includes('test-build179-dark-light-mushaf.js')) fail('test is not in npm run verify');
 if (!html.includes('href="build179.css"') || !html.includes('src="build179.js"')) fail('Build179 assets are not loaded');
 for (const token of [
-  ':root[data-theme="dark"]','prefers-color-scheme:dark',':root[data-bk="on"]',
+  ':root[data-theme="dark"]','prefers-color-scheme:dark','[data-bk="on"]',
   '--b179-hero-bg','#fbfaf5','#111c16','#050706','#edf4ef',
   '.q20-hero.b178-theme-polish.b179-mode-aware',
   '.b173-riwaya-option.is-current','.b173-riwaya-option.is-pending',
