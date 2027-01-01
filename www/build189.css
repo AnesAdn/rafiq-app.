@@ -1,0 +1,165 @@
+/* Build189 — refined Quran hero and reading-resume colors.
+   One calm accent + warm manuscript gold; no competing rainbow stops. */
+.q20-hero.b187-progress-enhanced{
+  --b189-ink:#20372c;
+  --b189-muted:#68796e;
+  --b189-edge:color-mix(in srgb,var(--b182-accent,#1d7655) 22%,#e1e6dc);
+  --b189-soft:color-mix(in srgb,var(--b182-accent,#1d7655) 7%,#fffefa);
+  --b189-panel:color-mix(in srgb,var(--b182-accent,#1d7655) 4%,#fffefa);
+  --b189-primary:var(--b182-deep,#17583f);
+  --b189-gold:#98733c;
+  position:relative!important;
+  background:
+    radial-gradient(ellipse at 96% 0%,color-mix(in srgb,var(--b182-accent,#1d7655) 13%,transparent),transparent 48%),
+    radial-gradient(ellipse at 4% 100%,color-mix(in srgb,#b28a48 9%,transparent),transparent 42%),
+    linear-gradient(142deg,#fffdf8 0%,color-mix(in srgb,var(--b182-accent,#1d7655) 4%,#f7faf6) 100%)!important;
+  border:1px solid var(--b189-edge)!important;
+  box-shadow:0 14px 32px color-mix(in srgb,var(--b182-accent,#1d7655) 10%,transparent),inset 0 1px 0 rgba(255,255,255,.78)!important;
+  color:var(--b189-ink)!important;
+}
+.q20-hero.b187-progress-enhanced:after{
+  height:3px!important;inset-inline:20px!important;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--b182-accent,#1d7655) 34%,#b28a48),var(--b182-accent,#1d7655),color-mix(in srgb,var(--b182-accent,#1d7655) 34%,#b28a48),transparent)!important;
+  box-shadow:0 1px 8px color-mix(in srgb,var(--b182-accent,#1d7655) 14%,transparent)!important;
+  opacity:.82!important;
+}
+.q20-hero.b187-progress-enhanced:before{color:var(--b189-gold)!important;opacity:.075!important;text-shadow:none!important}
+.q20-hero.b187-progress-enhanced .q20-kitab-icon{
+  color:#80612f!important;
+  border:1px solid color-mix(in srgb,#b28a48 40%,var(--b189-edge))!important;
+  background:linear-gradient(145deg,#fff8e7,color-mix(in srgb,#b28a48 11%,#f7f8ef))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.86),0 4px 10px rgba(91,69,30,.07)!important;
+}
+.q20-hero.b187-progress-enhanced .q20-hero-top b,
+.q20-hero.b187-progress-enhanced h2,
+.q20-hero.b187-progress-enhanced .q20-hero-bottom b{color:var(--b189-ink)!important}
+.q20-hero.b187-progress-enhanced>p,
+.q20-hero.b187-progress-enhanced .q20-hero-top small,
+.q20-hero.b187-progress-enhanced .q20-hero-bottom small{color:var(--b189-muted)!important}
+.q20-hero.b187-progress-enhanced .b173-edition-status{
+  color:var(--b189-primary)!important;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--b182-accent,#1d7655) 8%,#fff),#fffaf0)!important;
+  border:1px solid color-mix(in srgb,var(--b182-accent,#1d7655) 24%,#e7e2d2)!important;
+  box-shadow:none!important;
+}
+.q20-hero.b187-progress-enhanced .q20-hero-bottom{border-top:1px solid color-mix(in srgb,var(--b182-accent,#1d7655) 17%,#e4e8df)!important}
+
+/* The reading-progress tile is intentionally quieter than the hero card. */
+.q20-hero.b187-progress-enhanced .b187-reading-progress{
+  border:1px solid color-mix(in srgb,var(--b182-accent,#1d7655) 20%,#e1e7df)!important;
+  border-radius:16px!important;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--b182-accent,#1d7655) 6%,#fff),color-mix(in srgb,#c4a66b 7%,#fffdf7))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 3px 10px rgba(42,62,48,.035)!important;
+  color:var(--b189-ink)!important;
+}
+.q20-hero.b187-progress-enhanced .b187-progress-mark{
+  color:#876632!important;
+  background:linear-gradient(145deg,#fff7e5,#f5eddb)!important;
+  border:1px solid #e6d7b5!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+.q20-hero.b187-progress-enhanced .b187-progress-title small,
+.q20-hero.b187-progress-enhanced .b187-progress-foot{color:var(--b189-muted)!important}
+.q20-hero.b187-progress-enhanced .b187-progress-title b{color:var(--b189-ink)!important}
+.q20-hero.b187-progress-enhanced .b187-progress-percent{
+  color:var(--b189-primary)!important;
+  background:color-mix(in srgb,var(--b182-accent,#1d7655) 8%,#fff)!important;
+  border:1px solid color-mix(in srgb,var(--b182-accent,#1d7655) 14%,#e6ebe4)!important;
+}
+.q20-hero.b187-progress-enhanced .b187-progress-track{
+  height:7px!important;background:color-mix(in srgb,var(--b182-accent,#1d7655) 10%,#dfe7df)!important;
+  box-shadow:inset 0 1px 2px rgba(29,54,38,.06)!important;
+}
+.q20-hero.b187-progress-enhanced .b187-progress-track>span{
+  background:linear-gradient(90deg,var(--b189-primary),color-mix(in srgb,var(--b189-primary) 78%,#b28a48))!important;
+  box-shadow:0 0 8px color-mix(in srgb,var(--b182-accent,#1d7655) 16%,transparent)!important;
+}
+
+/* Clear hierarchy: resume is the single strong action; start is secondary. */
+.q20-hero.b187-progress-enhanced .q20-hero-ctas button{
+  min-height:43px!important;border-radius:13px!important;font-weight:750!important;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .15s ease!important;
+}
+.q20-hero.b187-progress-enhanced .q20-hero-ctas button#q20-resume:not([hidden]),
+.q20-hero.b187-progress-enhanced[data-b187-started="false"] .q20-hero-ctas button#q20-start{
+  color:#fff!important;
+  background:linear-gradient(135deg,var(--b189-primary),color-mix(in srgb,var(--b189-primary) 82%,#102b20))!important;
+  border:1px solid color-mix(in srgb,var(--b189-primary) 75%,#102b20)!important;
+  box-shadow:0 5px 13px color-mix(in srgb,var(--b182-accent,#1d7655) 18%,transparent),inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+.q20-hero.b187-progress-enhanced .q20-hero-ctas button#q20-start,
+.q20-hero.b187-progress-enhanced .q20-hero-ctas button#q20-resume[hidden]{
+  color:var(--b189-primary)!important;
+  background:linear-gradient(135deg,var(--b189-soft),var(--b189-panel))!important;
+  border:1px solid var(--b189-edge)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.72)!important;
+}
+.q20-hero.b187-progress-enhanced[data-b187-started="true"] .q20-hero-ctas button#q20-start{
+  color:var(--b189-primary)!important;background:var(--b189-soft)!important;border:1px solid var(--b189-edge)!important;box-shadow:none!important;
+}
+.q20-hero.b187-progress-enhanced .q20-hero-ctas button:active{transform:translateY(1px)!important}
+.q20-hero.b187-progress-enhanced button:focus-visible{outline:2px solid var(--b182-accent,#1d7655)!important;outline-offset:3px!important}
+
+/* Explicit dark theme. Keep the content green-charcoal, not purple/blue. */
+:root[data-theme="dark"] .q20-hero.b187-progress-enhanced,
+:root:not([data-theme="light"]) .q20-hero.b187-progress-enhanced{
+  --b189-ink:#edf5ee;
+  --b189-muted:#adbcaf;
+  --b189-edge:color-mix(in srgb,var(--b182-accent,#55c99a) 25%,#33453a);
+  --b189-soft:color-mix(in srgb,var(--b182-accent,#55c99a) 12%,#17251c);
+  --b189-panel:color-mix(in srgb,var(--b182-accent,#55c99a) 8%,#111a14);
+  --b189-gold:#d1b477;
+  background:
+    radial-gradient(ellipse at 96% 0%,color-mix(in srgb,var(--b182-accent,#55c99a) 17%,transparent),transparent 48%),
+    radial-gradient(ellipse at 5% 100%,rgba(190,155,91,.055),transparent 42%),
+    linear-gradient(142deg,#101a14 0%,color-mix(in srgb,var(--b182-accent,#55c99a) 7%,#0d1510) 100%)!important;
+  box-shadow:0 16px 36px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+:root[data-theme="dark"] .q20-hero.b187-progress-enhanced .q20-kitab-icon,
+:root:not([data-theme="light"]) .q20-hero.b187-progress-enhanced .q20-kitab-icon{
+  color:#e0c487!important;background:linear-gradient(145deg,#282419,#1b2119)!important;
+  border-color:#66583a!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+:root[data-theme="dark"] .q20-hero.b187-progress-enhanced .b187-reading-progress,
+:root:not([data-theme="light"]) .q20-hero.b187-progress-enhanced .b187-reading-progress{
+  border-color:var(--b189-edge)!important;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--b182-accent,#55c99a) 11%,#151f18),color-mix(in srgb,#b28a48 6%,#151913))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 4px 12px rgba(0,0,0,.12)!important;
+}
+:root[data-theme="dark"] .q20-hero.b187-progress-enhanced .b187-progress-mark,
+:root:not([data-theme="light"]) .q20-hero.b187-progress-enhanced .b187-progress-mark{
+  color:#e0c487!important;background:linear-gradient(145deg,#302a1d,#22251c)!important;border-color:#5f5237!important;
+}
+:root[data-theme="dark"] .q20-hero.b187-progress-enhanced .b187-progress-percent,
+:root:not([data-theme="light"]) .q20-hero.b187-progress-enhanced .b187-progress-percent{
+  color:#d8c18e!important;background:color-mix(in srgb,var(--b182-accent,#55c99a) 10%,#111a14)!important;border-color:#34483a!important;
+}
+:root[data-theme="dark"] .q20-hero.b187-progress-enhanced .b187-progress-track,
+:root:not([data-theme="light"]) .q20-hero.b187-progress-enhanced .b187-progress-track{
+  background:#26352b!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)!important;
+}
+:root[data-theme="dark"] .q20-hero.b187-progress-enhanced .q20-hero-ctas button#q20-resume:not([hidden]),
+:root:not([data-theme="light"]) .q20-hero.b187-progress-enhanced .q20-hero-ctas button#q20-resume:not([hidden]),
+:root[data-theme="dark"] .q20-hero.b187-progress-enhanced[data-b187-started="false"] .q20-hero-ctas button#q20-start,
+:root:not([data-theme="light"]) .q20-hero.b187-progress-enhanced[data-b187-started="false"] .q20-hero-ctas button#q20-start{
+  color:#fff!important;box-shadow:0 6px 16px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.14)!important;
+}
+
+/* AMOLED keeps a true-black frame with a restrained readable tile. */
+:root[data-theme="dark"][data-bk="on"] .q20-hero.b187-progress-enhanced{
+  --b189-edge:color-mix(in srgb,var(--b182-accent,#55c99a) 22%,#26352b);
+  background:radial-gradient(ellipse at 96% 0%,color-mix(in srgb,var(--b182-accent,#55c99a) 13%,transparent),transparent 45%),linear-gradient(145deg,#050806,#080e09)!important;
+  box-shadow:0 16px 34px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+:root[data-theme="dark"][data-bk="on"] .q20-hero.b187-progress-enhanced .b187-reading-progress{
+  background:linear-gradient(135deg,#0b120d,#11150f)!important;border-color:#28382d!important;
+}
+:root[data-theme="dark"][data-bk="on"] .q20-hero.b187-progress-enhanced .b187-progress-track{background:#1b2a20!important}
+
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .q20-hero.b187-progress-enhanced .b187-progress-mark{color:#e0c487!important}
+}
+@media(max-width:360px){
+  .q20-hero.b187-progress-enhanced .q20-hero-ctas{gap:7px!important}
+  .q20-hero.b187-progress-enhanced .q20-hero-ctas button{min-height:41px!important;padding-inline:11px!important;font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){.q20-hero.b187-progress-enhanced,.q20-hero.b187-progress-enhanced .q20-hero-ctas button{transition:none!important}}
