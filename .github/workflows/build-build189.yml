@@ -259,3 +259,5 @@ jobs:
 # Re-run Build 189 after refining the Mushaf backdrop regression matcher.
 
 # Refresh Build 189 workflow registration after normalizing its CSS assertion.
+
+# Rebuild after adding system-auto light palette isolation.
