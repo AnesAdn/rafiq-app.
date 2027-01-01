@@ -1,0 +1,220 @@
+/* Build 179 — deliberately distinct light, dark and AMOLED Mushaf palettes.
+   Palette follows the app theme; accent remains user-selectable. */
+:root{
+  --b179-hero-bg:#fbfaf5;
+  --b179-panel-bg:#ffffff;
+  --b179-tile-bg:#f3f6f3;
+  --b179-active-bg:color-mix(in srgb,var(--ac,#1f7a5a) 10%,#ffffff);
+  --b179-note-bg:#f2f5f2;
+  --b179-ink:#1d2b24;
+  --b179-muted:#65746b;
+  --b179-border:#dfe6df;
+  --b179-elev:0 12px 28px rgba(28,48,35,.09);
+  --b179-inset:inset 0 1px 0 rgba(255,255,255,.9);
+  --b179-pattern:rgba(31,77,54,.055);
+}
+:root[data-theme="dark"]{
+  --b179-hero-bg:#111c16;
+  --b179-panel-bg:#17241c;
+  --b179-tile-bg:#1c2b22;
+  --b179-active-bg:color-mix(in srgb,var(--ac,#4cc79a) 17%,#17271e);
+  --b179-note-bg:#1a2a21;
+  --b179-ink:#e7efe9;
+  --b179-muted:#a6b6ab;
+  --b179-border:#34483a;
+  --b179-elev:0 16px 34px rgba(0,0,0,.32);
+  --b179-inset:inset 0 1px 0 rgba(255,255,255,.055);
+  --b179-pattern:rgba(218,239,224,.045);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --b179-hero-bg:#111c16;
+    --b179-panel-bg:#17241c;
+    --b179-tile-bg:#1c2b22;
+    --b179-active-bg:color-mix(in srgb,var(--ac,#4cc79a) 17%,#17271e);
+    --b179-note-bg:#1a2a21;
+    --b179-ink:#e7efe9;
+    --b179-muted:#a6b6ab;
+    --b179-border:#34483a;
+    --b179-elev:0 16px 34px rgba(0,0,0,.32);
+    --b179-inset:inset 0 1px 0 rgba(255,255,255,.055);
+    --b179-pattern:rgba(218,239,224,.045);
+  }
+}
+/* Respect the app's optional pure-black (AMOLED) setting in dark mode. */
+:root[data-theme="dark"][data-bk="on"]{
+  --b179-hero-bg:#050706;
+  --b179-panel-bg:#0b100c;
+  --b179-tile-bg:#101813;
+  --b179-active-bg:color-mix(in srgb,var(--ac,#4cc79a) 18%,#101813);
+  --b179-note-bg:#0d1510;
+  --b179-ink:#edf4ef;
+  --b179-muted:#a7b5ac;
+  --b179-border:#26352c;
+  --b179-elev:0 18px 36px rgba(0,0,0,.5);
+  --b179-inset:inset 0 1px 0 rgba(255,255,255,.035);
+  --b179-pattern:rgba(218,239,224,.035);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"])[data-bk="on"]{
+    --b179-hero-bg:#050706;
+    --b179-panel-bg:#0b100c;
+    --b179-tile-bg:#101813;
+    --b179-active-bg:color-mix(in srgb,var(--ac,#4cc79a) 18%,#101813);
+    --b179-note-bg:#0d1510;
+    --b179-ink:#edf4ef;
+    --b179-muted:#a7b5ac;
+    --b179-border:#26352c;
+    --b179-elev:0 18px 36px rgba(0,0,0,.5);
+    --b179-inset:inset 0 1px 0 rgba(255,255,255,.035);
+    --b179-pattern:rgba(218,239,224,.035);
+  }
+}
+
+.q20-hero.b178-theme-polish.b179-mode-aware{
+  color:var(--b179-ink)!important;
+  background:
+    radial-gradient(ellipse at 96% 0%,color-mix(in srgb,var(--ac,#1f7a5a) 8%,transparent),transparent 48%),
+    linear-gradient(155deg,var(--b179-hero-bg),color-mix(in srgb,var(--b179-hero-bg) 92%,var(--b179-panel-bg)))!important;
+  border:1px solid var(--b179-border)!important;
+  box-shadow:var(--b179-elev)!important;
+  isolation:isolate!important;
+  transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease,color .22s ease!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware:before{
+  color:var(--ac)!important;
+  opacity:var(--b179-pattern-opacity,.08)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware:after{
+  background:linear-gradient(90deg,transparent,var(--ac),transparent)!important;
+  opacity:.9!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .q20-hero-top small,
+.q20-hero.b178-theme-polish.b179-mode-aware .q20-hero-bottom small{color:var(--b179-muted)!important}
+.q20-hero.b178-theme-polish.b179-mode-aware .q20-hero-top b,
+.q20-hero.b178-theme-polish.b179-mode-aware h2,
+.q20-hero.b178-theme-polish.b179-mode-aware .q20-hero-bottom b{color:var(--b179-ink)!important}
+.q20-hero.b178-theme-polish.b179-mode-aware .q20-kitab-icon{
+  color:var(--ac)!important;
+  background:var(--b179-active-bg)!important;
+  border-color:color-mix(in srgb,var(--ac) 35%,var(--b179-border))!important;
+  box-shadow:var(--b179-inset)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware>p{color:var(--b179-muted)!important}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-edition-status{
+  color:var(--ac)!important;
+  background:var(--b179-active-bg)!important;
+  border-color:color-mix(in srgb,var(--ac) 40%,var(--b179-border))!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .q20-hero-bottom{
+  border-top:1px solid var(--b179-border)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .q20-hero-ctas button{
+  min-height:40px!important;
+  color:var(--b179-ink)!important;
+  background:var(--b179-tile-bg)!important;
+  border:1px solid var(--b179-border)!important;
+  box-shadow:var(--b179-inset)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .q20-hero-ctas button:first-child{
+  color:var(--b179-ink)!important;
+  background:var(--b179-active-bg)!important;
+  border-color:color-mix(in srgb,var(--ac) 36%,var(--b179-border))!important;
+}
+
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-control{
+  border:1px solid var(--b179-border)!important;
+  background:var(--b179-panel-bg)!important;
+  box-shadow:var(--b179-inset),0 5px 16px rgba(0,0,0,.035)!important;
+  border-radius:17px!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-heading small,
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-feedback{color:var(--ac)!important}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-heading b{color:var(--b179-ink)!important}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-save-chip{
+  color:var(--b179-muted)!important;
+  border:1px solid var(--b179-border)!important;
+  background:var(--b179-tile-bg)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option{
+  color:var(--b179-ink)!important;
+  border:1px solid var(--b179-border)!important;
+  background:var(--b179-tile-bg)!important;
+  box-shadow:var(--b179-inset)!important;
+  transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .14s ease!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option strong{color:var(--b179-ink)!important}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option>small{color:var(--b179-muted)!important}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-option-mark{
+  color:var(--ac)!important;
+  border:1px solid color-mix(in srgb,var(--ac) 33%,var(--b179-border))!important;
+  background:var(--b179-active-bg)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-option-state{
+  color:var(--b179-muted)!important;
+  border:1px solid var(--b179-border)!important;
+  background:var(--b179-panel-bg)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option.is-current{
+  border:1.5px solid var(--ac)!important;
+  background:var(--b179-active-bg)!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 9%,transparent),var(--b179-inset)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option.is-current strong,
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option.is-current>small{color:var(--b179-ink)!important}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option.is-current .b173-option-mark,
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option.is-current .b173-option-state{
+  color:var(--b179-accent-ink,var(--b179-ink))!important;
+  border-color:var(--ac)!important;
+  background:var(--ac)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option.is-pending{
+  border:1px dashed color-mix(in srgb,var(--ac) 68%,var(--b179-border))!important;
+  background:color-mix(in srgb,var(--ac) 5%,var(--b179-tile-bg))!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option.is-switching{opacity:.62!important}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-current{
+  color:var(--b179-ink)!important;
+  border:1px solid color-mix(in srgb,var(--ac) 28%,var(--b179-border))!important;
+  background:var(--b179-note-bg)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-current.is-warning{
+  color:var(--b179-ink)!important;
+  border-color:#bd8b3c!important;
+  background:color-mix(in srgb,#bd8b3c 12%,var(--b179-panel-bg))!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-explain{color:var(--b179-muted)!important}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-warsh-download .q20-warsh-tools{
+  border:1px dashed color-mix(in srgb,var(--ac) 46%,var(--b179-border))!important;
+  background:var(--b179-tile-bg)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-warsh-download #v7wd{
+  color:var(--b179-accent-ink,var(--b179-ink))!important;
+  background:var(--ac)!important;
+  border:1px solid var(--ac)!important;
+  border-radius:12px!important;
+  min-height:46px!important;
+  box-shadow:0 4px 12px color-mix(in srgb,var(--ac) 18%,transparent)!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-warsh-download #v7wm{color:var(--b179-muted)!important}
+.q20-hero.b178-theme-polish.b179-mode-aware button:focus-visible{
+  outline:2px solid var(--ac)!important;
+  outline-offset:3px!important;
+}
+.q20-hero.b178-theme-polish.b179-mode-aware button:disabled{opacity:.58!important;filter:saturate(.65)!important}
+.q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option:active{transform:scale(.985)!important}
+
+@media(max-width:360px){
+  .q20-hero.b178-theme-polish.b179-mode-aware{padding:14px 12px 12px!important}
+  .q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-control{padding:8px!important}
+  .q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option{min-height:82px!important;padding:7px!important}
+  .q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option strong{font-size:11px!important}
+}
+@media(min-width:600px){
+  .q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option{min-height:94px!important;padding:11px!important}
+  .q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option strong{font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .q20-hero.b178-theme-polish.b179-mode-aware,
+  .q20-hero.b178-theme-polish.b179-mode-aware .b173-riwaya-option{transition:none!important}
+}
