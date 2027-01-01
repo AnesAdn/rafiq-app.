@@ -26,7 +26,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Download verified Build 186 source
+      - name: Download verified Build 188 source
         uses: actions/download-artifact@v4
         with:
           name: rafiq-almuslim-build188-source
@@ -185,7 +185,7 @@ jobs:
           Package: com.muslimpartnerstudio.rafiqalmuslim2
           versionCode: 189
           versionName: v1
-          Base source: verified Build 186 source artifact (workflow run 53184711499)
+          Base source: verified Build 188 source artifact (workflow run 53196846493)
           Changes: refined Quran hero card with restrained accent and manuscript-gold tones; clarified Continue Reading primary CTA and Start secondary CTA; redesigned reading-progress tile, percentage chip and progress track across light, dark and AMOLED modes; preserved Build188 Mushaf clarity fix and all existing reader/adhan behavior; unchanged Quran datasets
           Hafs SHA-256: 1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f
           Warsh SHA-256: 1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf
