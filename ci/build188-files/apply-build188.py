@@ -84,7 +84,7 @@ for (const token of [
   "backdrop.setAttribute('aria-hidden', visible ? 'false' : 'true');",
   "reader.classList.toggle('b170-tools-open', visible);"
 ]) if (!js.includes(token)) fail('safe initial/backdrop state missing: ' + token);
-if (!css.includes('#rd.b134-reader-active .b170-backdrop{\\n  display:none!important;')) fail('backdrop must be hidden by default even if its JS state is stale');
+if (!/#rd\\.b134-reader-active \\.b170-backdrop\\{\\s*display:none!important/.test(css)) fail('backdrop must be hidden by default even if its JS state is stale');
 if (!css.includes('#rd.b134-reader-active.b170-tools-open .b170-backdrop:not([hidden]){display:block!important}')) fail('backdrop may appear only with the tools drawer');
 if (!css.includes('backdrop-filter:blur(1px)')) fail('drawer backdrop styling unexpectedly removed');
 console.log('Build188 passed: Mushaf opens fully clear; tools scrim is initially hidden, aria state is synchronized, and blur is enabled only while the three-dot tools drawer is open.');
