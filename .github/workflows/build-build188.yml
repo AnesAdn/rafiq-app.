@@ -258,3 +258,5 @@ jobs:
 # Trigger Build 188 after all source patches have landed.
 
 # Re-run Build 188 after refining the Mushaf backdrop regression matcher.
+
+# Refresh Build 188 workflow registration after normalizing its CSS assertion.
