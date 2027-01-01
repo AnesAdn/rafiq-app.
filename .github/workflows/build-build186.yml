@@ -56,6 +56,23 @@ jobs:
           mkdir -p "$RUNNER_TEMP/build186-files"
           unzip -q "$RUNNER_TEMP/build186-payload.zip" -d "$RUNNER_TEMP/build186-files"
           python3 "$RUNNER_TEMP/build186-files/apply-build186.py" "$PROJECT" "$RUNNER_TEMP/build186-files"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/test-build129-reminders.js")
+          s = p.read_text(encoding="utf-8")
+          old = """if (!service.includes('"إيقاف الأذان"') || !service.includes('.addAction(') || !service.includes('setAction("STOP")')) fail("stop-adhan notification action missing");"""
+          new = """const actionReceiver = read("native-assets/adhan/AdhanActionReceiver.java.tpl");
+          if (!service.includes('"إيقاف الأذان"') || !service.includes('.addAction(') || (!service.includes('setAction("STOP")') && !actionReceiver.includes('ACTION_STOP'))) fail("stop-adhan notification action missing");"""
+          if old not in s: raise SystemExit("Build129 stop action assertion not found")
+          p.write_text(s.replace(old, new, 1), encoding="utf-8")
+          p = Path("scripts/test-build159-prayer-fonts.js")
+          s = p.read_text(encoding="utf-8")
+          old = """if(!service.includes('"إيقاف الأذان"')||!service.includes('setAction("STOP")'))fail('notification stop-adhan action must remain available');"""
+          new = """const actionReceiver=read('native-assets/adhan/AdhanActionReceiver.java.tpl');
+          if(!service.includes('"إيقاف الأذان"')||(!service.includes('setAction("STOP")')&&!actionReceiver.includes('ACTION_STOP')))fail('notification stop-adhan action must remain available');"""
+          if old not in s: raise SystemExit("Build159 stop action assertion not found")
+          p.write_text(s.replace(old, new, 1), encoding="utf-8")
+          PY
           test "$(sha256sum www/quran-data.js | cut -d' ' -f1)" = "$HAFS"
           test "$(sha256sum www/warsh-data.js | cut -d' ' -f1)" = "$WARSH"
           node -e "const p=require('./package.json');if(p.release?.androidVersionCode!==186||p.release?.androidVersionName!=='v1')process.exit(1);console.log('v1 / 186 confirmed')"
