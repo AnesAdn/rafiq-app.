@@ -147,4 +147,16 @@ new="if (!readme.includes('Node.js 24 LTS') || !readme.includes(String.fromCharC
 if old in ts: tp.write_text(ts.replace(old,new,1),encoding="utf-8")
 elif new not in ts: raise SystemExit("README version assertion anchor missing")
 
+
+# Use the committed npm lockfile and run the same complete suite in the app2 workflow.
+wp=project/".github/workflows/build.yml"
+ws=wp.read_text(encoding="utf-8").replace("run: npm install --no-audit --no-fund","run: npm ci --no-audit --no-fund")
+a=ws.find("      - name: Verify source and test conversion pipelines\\n")
+b=ws.find("      - name: Bundle and validate Hafs text\\n",a)
+if a>=0 and b>a:
+    ws=ws[:a]+"      - name: Run complete source verification suite\\n        working-directory: project\\n        run: REQUIRE_BUNDLED_FONTS=1 npm run verify\\n\\n"+ws[b:]
+elif "Run complete source verification suite" not in ws:
+    raise SystemExit("Could not locate canonical workflow verification step")
+wp.write_text(ws,encoding="utf-8")
+
 print("Build191 source patch applied.")
