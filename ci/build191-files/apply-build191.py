@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+import json,shutil,sys
+from pathlib import Path
+if len(sys.argv)!=3: raise SystemExit("usage: apply-build191.py PROJECT WORKSPACE")
+project,workspace=Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve()
+def patch(path,old,new,label):
+ p=project/path;s=p.read_text(encoding="utf-8")
+ if new in s:return
+ if old not in s:raise SystemExit("Missing Build190 anchor: "+label)
+ p.write_text(s.replace(old,new,1),encoding="utf-8")
+patch("native-assets/adhan/AdhanService.java.tpl",'''            mp.setOnCompletionListener(m -> finish(true));
+            mp.setOnErrorListener((m, w, e) -> { finish(false); return true; });
+            mp.prepare();
+            // Apply the current state after preparation and before the first audio frame.
+            mp.setVolume(volumeLowered ? 0.35f : 1.0f, volumeLowered ? 0.35f : 1.0f);
+            mp.start();''','''            final MediaPlayer player = mp;
+            player.setOnPreparedListener(prepared -> {
+                if (mp != prepared) { try { prepared.release(); } catch (Throwable ignored) { } return; }
+                try {
+                    prepared.setVolume(volumeLowered ? 0.35f : 1.0f, volumeLowered ? 0.35f : 1.0f);
+                    prepared.start();
+                } catch (Throwable t) { if (mp == prepared) finish(false); }
+            });
+            player.setOnCompletionListener(completed -> { if (mp == completed) finish(true); });
+            player.setOnErrorListener((failed, what, extra) -> { if (mp == failed) finish(false); return true; });
+            // prepareAsync keeps the service main thread responsive during audio setup.
+            player.prepareAsync();''',"async MediaPlayer")
+patch("native-assets/adhan/AdhanService.java.tpl",'''    private void finish(boolean completed) {
+        releasePlayback();
+        try { stopForeground(true); } catch (Throwable ignored) { }''','''    private void stopForegroundCompat() {
+        try { if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); else stopForeground(true); }
+        catch (Throwable ignored) { }
+    }
+    private void finish(boolean completed) {
+        releasePlayback();
+        stopForegroundCompat();''',"foreground removal")
+patch("native-assets/adhan/AdhanService.java.tpl",'''        releasePlayback();
+        try { stopForeground(true); } catch (Throwable ignored) { }
+        if (activeService == this) activeService = null;''','''        releasePlayback();
+        stopForegroundCompat();
+        if (activeService == this) activeService = null;''',"onDestroy cleanup")
+patch("native-assets/adhan/PrayerAlarmScheduler.java.tpl",'''    private static final int BASE = 52000;
+    private static final int MAX = 100;
+    static final String ACTION = "__PKG__.PRAYER_ALARM";''','''    private static final int BASE = 52000;
+    private static final int MAX = 100;
+    private static final String STATE_PREFS = "RafiqPrayerAlarmScheduler";
+    private static final String KEY_SCHEDULED_COUNT = "scheduled_count";
+    static final String ACTION = "__PKG__.PRAYER_ALARM";''',"scheduler prefs")
+patch("native-assets/adhan/PrayerAlarmScheduler.java.tpl",'''                int id = BASE + n;
+                n++;
+                Intent in = new Intent(c, AdhanAlarmReceiver.class).setAction(ACTION);''','''                int id = BASE + n;
+                Intent in = new Intent(c, AdhanAlarmReceiver.class).setAction(ACTION);''',"alarm counter")
+patch("native-assets/adhan/PrayerAlarmScheduler.java.tpl",'''                } else {
+                    am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
+                }
+            }
+        } catch (Throwable ignored) { }
+    }''','''                } else {
+                    am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
+                }
+                n++;
+                c.getSharedPreferences(STATE_PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_SCHEDULED_COUNT, n).apply();
+            }
+        } catch (Throwable ignored) { }
+    }''',"persist count")
+patch("native-assets/adhan/PrayerAlarmScheduler.java.tpl",'''    public static void cancel(Context context) {
+        try {
+            AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            for (int i = 0; i < MAX; i++) {
+                Intent in = new Intent(context, AdhanAlarmReceiver.class).setAction(ACTION);
+                PendingIntent pi = PendingIntent.getBroadcast(context, BASE + i, in, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                am.cancel(pi);
+                pi.cancel();
+            }
+        } catch (Throwable ignored) { }
+    }''','''    public static void cancel(Context context) {
+        try {
+            Context c = context.getApplicationContext();
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            android.content.SharedPreferences prefs = c.getSharedPreferences(STATE_PREFS, Context.MODE_PRIVATE);
+            int count = prefs.getInt(KEY_SCHEDULED_COUNT, -1);
+            if (count < 0 || count > MAX) count = MAX;
+            for (int i = 0; i < count; i++) {
+                Intent in = new Intent(c, AdhanAlarmReceiver.class).setAction(ACTION);
+                PendingIntent pi = PendingIntent.getBroadcast(c, BASE + i, in, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                am.cancel(pi); pi.cancel();
+            }
+            prefs.edit().putInt(KEY_SCHEDULED_COUNT, 0).apply();
+        } catch (Throwable ignored) { }
+    }''',"bounded cancellation")
+patch("www/index.html",''' if(!ADOK)try{var xh=new XMLHttpRequest();xh.open("HEAD","adhan/ad1.mp3",false);xh.send();ADOK=xh.status===200}catch(e){}''',"","sync HEAD removal")
+patch("www/index.html",''' var last=sig();schedule();
+ function again(){var s=sig();if(s!==last){last=s;schedule()}}
+ setInterval(again,20000);''',''' var last=sig();schedule();
+ function again(){var s=sig();if(s!==last){last=s;schedule()}}
+ // Browser preview asset detection is asynchronous; never block the WebView main thread.
+ if(!ADOK&&typeof fetch==="function"){
+  fetch("adhan/ad1.mp3",{method:"HEAD",cache:"no-store"}).then(function(response){
+   ADOK=!!response.ok;if(sn)sn.value=ADOK?S.sn:"0";
+   if(adn)adn.textContent=ADOK?"":"ملفات الأذان غير موجودة (www/adhan)";
+   if(adt)adt.disabled=!ADOK;again();
+  }).catch(function(){ADOK=false;if(sn)sn.value="0";if(adt)adt.disabled=true;if(adn)adn.textContent="ملفات الأذان غير موجودة (www/adhan)";});
+ }
+ setInterval(again,20000);''',"async HEAD")
+test=workspace/"ci/build191-files/test-build191-adhan-performance.js"
+if not test.is_file():raise SystemExit("Missing Build191 test")
+shutil.copy2(test,project/"scripts/test-build191-adhan-performance.js")
+pp=project/"package.json";pkg=json.loads(pp.read_text(encoding="utf-8"))
+if pkg.get("release",{}).get("androidVersionName")!="v1" or int(pkg["release"]["androidVersionCode"])!=190:raise SystemExit("Build191 requires verified Build190 base")
+pkg["release"]["androidVersionCode"]=191
+cmd="node scripts/test-build191-adhan-performance.js"
+if cmd not in pkg["scripts"]["verify"]:pkg["scripts"]["verify"]+=" && "+cmd
+pp.write_text(json.dumps(pkg,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+print("Build191 source patch applied.")
