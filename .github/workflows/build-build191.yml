@@ -6,6 +6,7 @@ on:
       - review/build191-adhan-performance
     paths:
       - .github/workflows/build-build191.yml
+      - ci/build191-files/**
 
 permissions:
   actions: read
