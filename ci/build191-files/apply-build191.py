@@ -113,4 +113,24 @@ pkg["release"]["androidVersionCode"]=191
 cmd="node scripts/test-build191-adhan-performance.js"
 if cmd not in pkg["scripts"]["verify"]:pkg["scripts"]["verify"]+=" && "+cmd
 pp.write_text(json.dumps(pkg,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+# Keep the project documentation and canonical app2 workflow in sync with the lockfile.
+readme_path=project/"README.md"
+readme=readme_path.read_text(encoding="utf-8")
+tick=chr(96)
+readme=readme.replace("- رقم البناء الداخلي: "+tick+"130"+tick+" كتحديث جديد أعلى من Build128.", "- رقم البناء الداخلي الحالي: "+tick+"191"+tick+"، واسم الإصدار الظاهر "+tick+"v1"+tick+".")
+readme_lines=[line for line in readme.splitlines() if "قفل نسخ npm الانتقالية" not in line and "لم يتم إنشاء "+tick+"package-lock.json"+tick not in line]
+readme="\n".join(readme_lines)+"\n"
+readme=readme.replace("## قيود يجب التحقق منها قبل الإصدار العام\n", "## قيود يجب التحقق منها قبل الإصدار العام\n\n- يوجد package-lock.json؛ استخدم npm ci ثم REQUIRE_BUNDLED_FONTS=1 npm run verify.\n")
+if "## Build 191 — Native adhan responsiveness" not in readme:
+    readme += "\n## Build 191 — Native adhan responsiveness\n\n- Native adhan audio preparation now uses MediaPlayer.prepareAsync() with stale-player callback guards.\n- Foreground notification removal is API-aware.\n- Native prayer alarm cancellation uses a persisted scheduled count after a one-time legacy cleanup sweep.\n- Browser adhan preview detection uses asynchronous fetch rather than synchronous XHR.\n- R8 and resource shrinking remain disabled pending a separate keep-rule and device-test pass.\n"
+readme_path.write_text(readme,encoding="utf-8")
+workflow_path=project/".github/workflows/build.yml"
+workflow=workflow_path.read_text(encoding="utf-8").replace("run: npm install --no-audit --no-fund","run: npm ci --no-audit --no-fund")
+start=workflow.find("      - name: Verify source and test conversion pipelines\n")
+end=workflow.find("      - name: Bundle and validate Hafs text\n",start)
+if start>=0 and end>start:
+    workflow=workflow[:start]+"      - name: Run complete source verification suite\n        working-directory: project\n        run: REQUIRE_BUNDLED_FONTS=1 npm run verify\n\n"+workflow[end:]
+elif "Run complete source verification suite" not in workflow:
+    raise SystemExit("Could not locate canonical workflow verification step")
+workflow_path.write_text(workflow,encoding="utf-8")
 print("Build191 source patch applied.")
