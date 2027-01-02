@@ -154,9 +154,19 @@ ws=wp.read_text(encoding="utf-8").replace("run: npm install --no-audit --no-fund
 a=ws.find("      - name: Verify source and test conversion pipelines\\n")
 b=ws.find("      - name: Bundle and validate Hafs text\\n",a)
 if a>=0 and b>a:
-    ws=ws[:a]+"      - name: Run complete source verification suite\\n        working-directory: project\\n        run: REQUIRE_BUNDLED_FONTS=1 npm run verify\\n\\n"+ws[b:]
+    existing=ws[a:b]
+    if "Run complete source verification suite" not in existing:
+        existing += "      - name: Run complete source verification suite\n        working-directory: project\n        run: REQUIRE_BUNDLED_FONTS=1 npm run verify\n\n"
+    ws=ws[:a]+existing+ws[b:]
 elif "Run complete source verification suite" not in ws:
     raise SystemExit("Could not locate canonical workflow verification step")
 wp.write_text(ws,encoding="utf-8")
+
+# Keep the older Build187 lifecycle regression aligned with asynchronous preparation.
+p187=project/"scripts/test-build187-progress-adhan-reader.js"
+s187=p187.read_text(encoding="utf-8")
+s187=s187.replace("'mp.setVolume(volumeLowered ? 0.35f : 1.0f'", "'prepared.setVolume(volumeLowered ? 0.35f : 1.0f'")
+p187.write_text(s187,encoding="utf-8")
+
 
 print("Build191 source patch applied.")
