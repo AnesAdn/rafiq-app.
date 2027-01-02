@@ -185,7 +185,7 @@ jobs:
           Package: com.muslimpartnerstudio.rafiqalmuslim2
           versionCode: 190
           versionName: v1
-          Base source: verified Build 188 source artifact (workflow run 53196846493)
+          Base source: verified Build 189 source artifact (workflow run 53201010711)
           Changes: added explicit page / 604 and on-device saved-position note to home Quran continuity panel; improved TalkBack descriptions for exact surah/ayah/page and resume button; clearer RTL compact layout, forced-colors, focus and reduced-motion; preserves Build189 app-accent/gold card colors and exact-ayah resume; unchanged Hafs/Warsh datasets
           Hafs SHA-256: 1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f
           Warsh SHA-256: 1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf
