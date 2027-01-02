@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const fail=m=>{throw new Error('Build191 adhan/performance: '+m)};
+const pkg=JSON.parse(read('package.json')),html=read('www/index.html');
+const service=read('native-assets/adhan/AdhanService.java.tpl'),scheduler=read('native-assets/adhan/PrayerAlarmScheduler.java.tpl');
+if(pkg.release?.androidVersionCode!==191||pkg.release?.androidVersionName!=='v1')fail('release identity');
+if(!pkg.scripts.verify.includes('test-build191-adhan-performance.js'))fail('test not wired into verify');
+if(!service.includes('player.prepareAsync();')||service.includes('mp.prepare();'))fail('MediaPlayer must prepare asynchronously');
+for(const t of ['setOnPreparedListener','if (mp != prepared)','if (mp == completed) finish(true)','if (mp == failed) finish(false)','stopForegroundCompat()','STOP_FOREGROUND_REMOVE'])if(!service.includes(t))fail('service guard missing: '+t);
+for(const t of ['STATE_PREFS','KEY_SCHEDULED_COUNT','prefs.getInt(KEY_SCHEDULED_COUNT, -1)','putInt(KEY_SCHEDULED_COUNT, 0)','putInt(KEY_SCHEDULED_COUNT, n)'])if(!scheduler.includes(t))fail('alarm count persistence missing: '+t);
+if(scheduler.includes('for (int i = 0; i < MAX; i++)'))fail('routine cancellation still scans all 100 alarm IDs');
+if(/\\.open\\([^\\n]*,\\s*false\\s*\\)/.test(html)||html.includes('xh.open("HEAD","adhan/ad1.mp3",false)'))fail('synchronous HEAD remains');
+if(!html.includes('fetch("adhan/ad1.mp3",{method:"HEAD",cache:"no-store"})'))fail('async preview check missing');
+const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex');
+if(hash('www/quran-data.js')!=='1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f')fail('Hafs dataset changed');
+if(hash('www/warsh-data.js')!=='1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf')fail('Warsh dataset changed');
+console.log('Build191 passed: async adhan preparation, stale-player guards, foreground cleanup, bounded alarm cancellation, non-blocking preview detection and unchanged Quran datasets.');
