@@ -1,0 +1,269 @@
+name: Build 190 - reading continuity and accessible progress
+
+on:
+  push:
+    branches:
+      - review/build190-reading-continuity
+    paths:
+      - .github/workflows/build-build190.yml
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build-190:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Download verified Build 189 source
+        uses: actions/download-artifact@v4
+        with:
+          name: rafiq-almuslim-build189-source
+          github-token: ${{secrets.GITHUB_TOKEN }}
+          repository: ${{github.repository }}
+          run-id: 53201010711
+          path: ${{runner.temp }}/build189
+
+      - name: Apply Build 190 reading continuity improvements
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="$(find "$RUNNER_TEMP/build189" -name 'app2_build189.zip' -print -quit)"
+          test -n "$ZIP"
+          mkdir -p "$RUNNER_TEMP/source"
+          unzip -q "$ZIP" -d "$RUNNER_TEMP/source"
+          PROJECT="$(dirname "$(find "$RUNNER_TEMP/source" -type f -name package.json -not -path '*/node_modules/*' -print -quit)")"
+          test -n "$PROJECT"
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          HAFS=1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f
+          WARSH=1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf
+          test "$(sha256sum "$PROJECT/www/quran-data.js" | cut -d' ' -f1)" = "$HAFS"
+          test "$(sha256sum "$PROJECT/www/warsh-data.js" | cut -d' ' -f1)" = "$WARSH"
+          python3 "$GITHUB_WORKSPACE/ci/build190-files/apply-build190.py" "$PROJECT" "$GITHUB_WORKSPACE"
+          test "$(sha256sum "$PROJECT/www/quran-data.js" | cut -d' ' -f1)" = "$HAFS"
+          test "$(sha256sum "$PROJECT/www/warsh-data.js" | cut -d' ' -f1)" = "$WARSH"
+          node -e "const p=require('$PROJECT/package.json');if(p.release?.androidVersionCode!==190||p.release?.androidVersionName!=='v1')process.exit(1);console.log('v1 / 190 confirmed')"
+
+      - name: Install dependencies and run complete verification
+        working-directory: ${{env.PROJECT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          REQUIRE_BUNDLED_FONTS=1 npm run verify | tee "$RUNNER_TEMP/build190-tests.log"
+          cp "$RUNNER_TEMP/build190-tests.log" "$GITHUB_WORKSPACE/Build190-automated-tests.log"
+
+      - name: Archive exact Build 190 source
+        working-directory: ${{env.PROJECT }}
+        run: |
+          set -euo pipefail
+          zip -qr "$GITHUB_WORKSPACE/app2_build190.zip" . \
+            -x 'node_modules/*' 'android/*' '*/.gradle/*' '*/__pycache__/*' \
+            'quran-raw.json' 'warsh-raw.json' 'www/hadith/*.tmp'
+
+      - name: Generate and validate Android project
+        working-directory: ${{env.PROJECT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+          node scripts/patch-android.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          files = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          if len(files) != 1: raise SystemExit(f"Expected one MainActivity.java, found {len(files)}")
+          p = files[0]; source = p.read_text(encoding="utf-8"); old = "EdgeToEdge.enable(this);"
+          if source.count(old) != 1: raise SystemExit("Expected exactly one EdgeToEdge.enable call")
+          new = """if (Build.VERSION.SDK_INT < 35) {
+                  androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+              } else {
+                  EdgeToEdge.enable(this);
+                  final android.view.View safeContent = findViewById(android.R.id.content);
+                  if (safeContent != null) {
+                      androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(safeContent, (view, windowInsets) -> {
+                          final int bars = androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout();
+                          final androidx.core.graphics.Insets insets = windowInsets.getInsets(bars);
+                          view.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                          return new androidx.core.view.WindowInsetsCompat.Builder(windowInsets)
+                              .setInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars(), androidx.core.graphics.Insets.NONE)
+                              .setInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout(), androidx.core.graphics.Insets.NONE).build();
+                      });
+                      androidx.core.view.ViewCompat.requestApplyInsets(safeContent);
+                  }
+              }"""
+          p.write_text(source.replace(old, new, 1), encoding="utf-8")
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          m = manifest.read_text(encoding="utf-8")
+          m = re.sub(r'(?m)^\s*<uses-permission\b(?=[^>]*android:name="android\.permission\.USE_EXACT_ALARM")[^>]*/>\s*', "", m)
+          if "xmlns:tools=" not in m: m = m.replace("<manifest", '<manifest xmlns:tools="http://schemas.android.com/tools"', 1)
+          rule = '<uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />'
+          if rule not in m: m = m.replace("<application", rule + "\n    <application", 1)
+          if "com.google.android.gms.ads.APPLICATION_ID" not in m:
+              m = m.replace("</application>", '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6630383601701998~1024264367"/>\n</application>')
+          manifest.write_text(m, encoding="utf-8")
+          for p in Path("android/app/src/main/java").rglob("MainActivity.java"):
+              source = p.read_text(encoding="utf-8")
+              p.write_text(re.sub(r'\bprotected(\s+void\s+onDestroy\s*\()', r'public\1', source), encoding="utf-8")
+          PY
+          node scripts/verify-native-android.js
+          grep -q 'versionCode 190' android/app/build.gradle
+          grep -q 'versionName "v1"' android/app/build.gradle
+
+      - name: Build and sign release APK and AAB
+        working-directory: ${{env.PROJECT }}/android
+        env:
+          KEYSTORE_BASE64: ${{secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD" || { echo "One or more signing secrets are missing"; exit 1; }
+          done
+          export RELEASE_STORE_FILE="$RUNNER_TEMP/rafiq-release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RELEASE_STORE_FILE"
+          keytool -list -keystore "$RELEASE_STORE_FILE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          export RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD" RELEASE_KEY_ALIAS="$KEY_ALIAS" RELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+          cat > "$RUNNER_TEMP/signing.init.gradle" <<'GRADLE'
+          allprojects {
+            afterEvaluate { project ->
+              if (project.plugins.hasPlugin("com.android.application")) {
+                def android = project.extensions.findByName("android")
+                def signing = android.signingConfigs.findByName("release") ?: android.signingConfigs.create("release")
+                signing.storeFile = new File(System.getenv("RELEASE_STORE_FILE"))
+                signing.storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                signing.keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                signing.keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+                def release = android.buildTypes.findByName("release")
+                release.signingConfig = signing
+                release.minifyEnabled = false
+                release.shrinkResources = false
+              }
+            }
+          }
+          GRADLE
+          chmod +x gradlew
+          timeout 22m ./gradlew --no-daemon --max-workers=2 --console=plain clean bundleRelease assembleRelease -I "$RUNNER_TEMP/signing.init.gradle" --stacktrace
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$AAB" && test -s "$APK"
+          AAPT=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          "$AAPT" dump badging "$APK" | tee "$RUNNER_TEMP/build190-badging.txt"
+          grep -q "package: name='com.muslimpartnerstudio.rafiqalmuslim2' versionCode='190' versionName='v1'" "$RUNNER_TEMP/build190-badging.txt"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/build190-signature.txt"
+          APK_SHA1=$(sed -nE 's/.*certificate SHA-1 digest: ([[:xdigit:]]+).*/\1/p' "$RUNNER_TEMP/build190-signature.txt" | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
+          AAB_SHA1=$(keytool -printcert -jarfile "$AAB" | sed -nE 's/.*SHA1: ([[:xdigit:]:]+).*/\1/p' | head -1 | tr '[:lower:]' '[:upper:]' | tr -d ':[:space:]')
+          EXPECTED=83EE343547EBDCE046A9957B1D2258243B4361AA
+          test "$APK_SHA1" = "$EXPECTED" && test "$AAB_SHA1" = "$EXPECTED"
+          cp "$APK" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build190-test.apk"
+          cp "$AAB" "$GITHUB_WORKSPACE/rafiq-almuslim-2-build190.aab"
+
+      - name: Create validation report
+        run: |
+          set -euo pipefail
+          APK_SHA256=$(sha256sum rafiq-almuslim-2-build190-test.apk | cut -d' ' -f1)
+          AAB_SHA256=$(sha256sum rafiq-almuslim-2-build190.aab | cut -d' ' -f1)
+          cat > Build190-validation.txt <<EOF
+          Rafiq Al-Muslim — Build 190
+          Package: com.muslimpartnerstudio.rafiqalmuslim2
+          versionCode: 190
+          versionName: v1
+          Base source: verified Build 188 source artifact (workflow run 53196846493)
+          Changes: added explicit page / 604 and on-device saved-position note to home Quran continuity panel; improved TalkBack descriptions for exact surah/ayah/page and resume button; clearer RTL compact layout, forced-colors, focus and reduced-motion; preserves Build189 app-accent/gold card colors and exact-ayah resume; unchanged Hafs/Warsh datasets
+          Hafs SHA-256: 1463ca424b3194085f8e092ef7fc9f3787ee019b4d5ef419d6b911f5ff7e357f
+          Warsh SHA-256: 1a51640b5eb3d16f5c090645f4c28a521b089cb4b94b5f35300d2bdc749dc9cf
+          Signing SHA-1: 83:EE:34:35:47:EB:DC:E0:46:A9:95:7B:1D:22:58:24:3B:43:61:AA
+          APK SHA-256: $APK_SHA256
+          AAB SHA-256: $AAB_SHA256
+          REQUIRE_BUNDLED_FONTS=1 npm run verify: passed.
+          Physical-device test: not performed.
+          Google Play upload/publish: not performed.
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-2-build190-test-apk
+          path: rafiq-almuslim-2-build190-test.apk
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-2-build190-aab
+          path: rafiq-almuslim-2-build190.aab
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-build190-source
+          path: app2_build190.zip
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-build190-validation
+          path: Build190-validation.txt
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rafiq-almuslim-build190-automated-tests
+          path: Build190-automated-tests.log
+          if-no-files-found: error
+          retention-days: 30
+
+# Registered workflow trigger refresh for Build 190.
+
+# Refresh Build 190 workflow registration.
+
+# Refresh Build 190 workflow registration.
+
+# Register direct-source Build 190 workflow.
+
+# Register Build 190 workflow.
+
+# Refresh Build 190 workflow after contract update.
+
+# Register Build 190 workflow after adding the calculated palette.
+
+# Register Build 190 workflow for accent-derived card theme.
+
+# Register Build 190 vibrant-accent workflow trigger.
+
+# Refresh Build 190 CI after updating the derived hue contract.
+
+# Refresh Build 190 after precise hue-contract check.
+
+# Register Build190 color-wash workflow trigger.
+
+# Register Build190 premium Mushaf workflow trigger.
+
+# Trigger Build 190 after all source patches have landed.
+
+# Re-run Build 190 after refining the Mushaf backdrop regression matcher.
+
+# Refresh Build 190 workflow registration after normalizing its CSS assertion.
+
+# Rebuild after adding system-auto light palette isolation.
+
+# Rebuild after correcting explicit dark-mode selector syntax and override specificity.
+
+# Rebuild after adding contrast-aware CTA text for bright accent colors.
+
+# Rebuild after dark-mode contrast refinement of the secondary Quran action.
