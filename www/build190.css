@@ -1,0 +1,89 @@
+/* Build190 — clear, responsive reading context and progress semantics. */
+.q20-hero.b187-progress-enhanced .b187-progress-foot{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center!important;
+  gap:8px 10px!important;
+}
+.q20-hero.b187-progress-enhanced .b187-progress-foot #b187-progress-current{
+  grid-column:1/-1;
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  line-height:1.55!important;
+  font-weight:700!important;
+  color:var(--b189-ink,#20372c)!important;
+}
+.b190-progress-page{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:27px;padding:4px 9px;border-radius:9px;
+  border:1px solid color-mix(in srgb,var(--b182-accent,#1d7655) 21%,#dfe7df);
+  background:color-mix(in srgb,var(--b182-accent,#1d7655) 7%,#fff);
+  color:var(--b189-primary,var(--b182-deep,#17583f));
+  font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;
+  white-space:nowrap;direction:rtl;
+}
+.b190-progress-save-note{
+  display:flex;align-items:center;gap:6px;
+  margin-top:1px;padding-top:8px;
+  border-top:1px solid color-mix(in srgb,var(--b182-accent,#1d7655) 12%,transparent);
+  color:var(--b189-muted,#68796e);
+  font-size:10px;font-weight:650;line-height:1.4;
+}
+.b190-progress-save-note[hidden]{display:none!important}
+.b190-progress-save-note>span:first-child{
+  display:inline-grid;place-items:center;width:17px;height:17px;flex:0 0 17px;
+  border-radius:50%;background:color-mix(in srgb,var(--b182-accent,#1d7655) 11%,#fff);
+  color:var(--b189-primary,var(--b182-deep,#17583f));font-size:11px;font-weight:900;
+}
+.q20-hero.b187-progress-enhanced .b187-progress-track{
+  position:relative;isolation:isolate;
+  outline:1px solid color-mix(in srgb,var(--b182-accent,#1d7655) 9%,transparent);
+  outline-offset:1px;
+}
+.q20-hero.b187-progress-enhanced .b187-progress-track>span{min-width:0;will-change:width}
+.q20-hero.b187-progress-enhanced .q20-hero-ctas button{
+  position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.q20-hero.b187-progress-enhanced .q20-hero-ctas button:focus-visible{
+  outline:2px solid var(--b182-accent,#1d7655)!important;
+  outline-offset:3px!important;
+  box-shadow:0 0 0 5px color-mix(in srgb,var(--b182-accent,#1d7655) 14%,transparent)!important;
+}
+.q20-hero.b187-progress-enhanced[data-b190-reading-state="saved"] .b190-progress-page{
+  border-color:color-mix(in srgb,var(--b182-accent,#1d7655) 26%,#d8e4d8);
+}
+:root[data-theme="dark"] .b190-progress-page,
+:root:not([data-theme="light"]) .b190-progress-page{
+  color:#e2c98f!important;background:color-mix(in srgb,var(--b182-accent,#55c99a) 10%,#151f18)!important;border-color:#34483a!important;
+}
+:root[data-theme="dark"] .b190-progress-save-note,
+:root:not([data-theme="light"]) .b190-progress-save-note{
+  color:#a9b9ad!important;border-top-color:rgba(135,174,145,.16)!important;
+}
+:root[data-theme="dark"] .b190-progress-save-note>span:first-child,
+:root:not([data-theme="light"]) .b190-progress-save-note>span:first-child{
+  color:#e2c98f!important;background:#263126!important;
+}
+:root[data-theme="dark"][data-bk="on"] .b190-progress-page{
+  background:#0e1711!important;border-color:#26392d!important;color:#e2c98f!important;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .b190-progress-page{
+    color:#e2c98f!important;background:color-mix(in srgb,var(--b182-accent,#55c99a) 10%,#151f18)!important;border-color:#34483a!important;
+  }
+}
+@media(max-width:380px){
+  .q20-hero.b187-progress-enhanced .b187-progress-foot{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+  .q20-hero.b187-progress-enhanced .b187-progress-foot #b187-progress-current{grid-column:auto}
+  .b190-progress-page{justify-self:start}
+  .b187-progress-foot #b187-progress-remaining{white-space:normal!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .q20-hero.b187-progress-enhanced .b187-progress-track>span,
+  .q20-hero.b187-progress-enhanced .q20-hero-ctas button{transition:none!important;will-change:auto!important}
+}
+@media(forced-colors:active){
+  .b190-progress-page,.b190-progress-save-note,.q20-hero.b187-progress-enhanced .q20-hero-ctas button{border:1px solid CanvasText!important}
+  .q20-hero.b187-progress-enhanced .b187-progress-track{outline:1px solid CanvasText!important}
+}
