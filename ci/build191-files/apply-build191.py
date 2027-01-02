@@ -169,4 +169,23 @@ s187=s187.replace("'mp.setVolume(volumeLowered ? 0.35f : 1.0f'", "'prepared.setV
 p187.write_text(s187,encoding="utf-8")
 
 
+
+# The canonical workflow runs the full npm verify script, so contract tests accept that
+# instead of requiring each test command to be repeated as a separate workflow line.
+p=project/"scripts/test-firebase-rules.js"
+t=p.read_text(encoding="utf-8")
+t=t.replace("if (!read(workflow).includes('node scripts/test-firebase-rules.js')) fail(workflow + ' does not run Firebase rules validation');",
+"if (!read(workflow).includes('node scripts/test-firebase-rules.js') && !read(workflow).includes('npm run verify')) fail(workflow + ' does not run Firebase rules validation');")
+p.write_text(t,encoding="utf-8")
+p=project/"scripts/test-firebase-auth.js"
+t=p.read_text(encoding="utf-8")
+t=t.replace("if (!read(file).includes('node scripts/test-firebase-auth.js')) fail(file + ' does not execute the auth/App Check test');",
+"if (!read(file).includes('node scripts/test-firebase-auth.js') && !read(file).includes('npm run verify')) fail(file + ' does not execute the auth/App Check test');")
+p.write_text(t,encoding="utf-8")
+p=project/"scripts/test-native-media-contract.js"
+t=p.read_text(encoding="utf-8")
+t=t.replace("if (!wf.includes('node scripts/test-native-media-contract.js')) fail(`${name} workflow must run native Media3 contract checks`);",
+"if (!wf.includes('node scripts/test-native-media-contract.js') && !wf.includes('npm run verify')) fail(`${name} workflow must run native Media3 contract checks`);")
+p.write_text(t,encoding="utf-8")
+
 print("Build191 source patch applied.")
