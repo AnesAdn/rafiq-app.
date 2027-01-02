@@ -168,6 +168,14 @@ s187=p187.read_text(encoding="utf-8")
 s187=s187.replace("'mp.setVolume(volumeLowered ? 0.35f : 1.0f'", "'prepared.setVolume(volumeLowered ? 0.35f : 1.0f'")
 p187.write_text(s187,encoding="utf-8")
 
+# Earlier release-contract tests must remain valid for subsequent incremental builds.
+p190=project/"scripts/test-build190-reading-continuity.js"
+s190=p190.read_text(encoding="utf-8")
+s190=s190.replace("pkg.release?.androidVersionCode !== 190", "pkg.release?.androidVersionCode < 190")
+s190=s190.replace("release identity must be v1 / 190", "release identity must be v1 / 190 or later")
+p190.write_text(s190,encoding="utf-8")
+
+
 
 
 # The canonical workflow runs the full npm verify script, so contract tests accept that
