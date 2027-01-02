@@ -133,4 +133,18 @@ if start>=0 and end>start:
 elif "Run complete source verification suite" not in workflow:
     raise SystemExit("Could not locate canonical workflow verification step")
 workflow_path.write_text(workflow,encoding="utf-8")
+
+# Keep README metadata aligned with package.json.
+rp=project/"README.md"
+rs=rp.read_text(encoding="utf-8")
+rs=rs.replace(chr(96)+"130"+chr(96),chr(96)+"191"+chr(96))
+rp.write_text(rs,encoding="utf-8")
+# Make the release metadata assertion follow package.json rather than a frozen old build number.
+tp=project/"scripts/test-app-experience.js"
+ts=tp.read_text(encoding="utf-8")
+old="if (!readme.includes('Node.js 24 LTS') || !readme.includes('"+chr(96)+"130"+chr(96)+"')) fail('README build/runtime metadata is stale');"
+new="if (!readme.includes('Node.js 24 LTS') || !readme.includes(String.fromCharCode(96) + String(pkg.release.androidVersionCode) + String.fromCharCode(96))) fail('README build/runtime metadata is stale');"
+if old in ts: tp.write_text(ts.replace(old,new,1),encoding="utf-8")
+elif new not in ts: raise SystemExit("README version assertion anchor missing")
+
 print("Build191 source patch applied.")
